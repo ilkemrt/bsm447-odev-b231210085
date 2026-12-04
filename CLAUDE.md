@@ -14,7 +14,7 @@ Bu dosya, Claude Code'un bu projede uyacağı **tek doğru kaynaktır**. Kaynak:
 - **Test ve lint aracı yok, eklenmez** (§6.1 "başka paket ekleme"). Doğrulama = `npx expo-doctor` + telefonda elle deneme: "ankara"/"ANKARA" araması, detay, kaydet, uygulamayı kapat-aç, Vazgeç'li ve Çıkar'lı silme.
 
 ```powershell
-npx expo start                 # telefonla QR; önbellek: -c, farklı ağ: --tunnel
+npx expo start                 # telefonla QR ya da w ile tarayıcı; önbellek: -c, farklı ağ: --tunnel
 npx expo-doctor                # SDK/paket uyumu — her paket ekledikten sonra
 npx expo install <paket>       # paket ekleme (React Navigation hariç → §6.1)
 eas build -p android --profile preview   # APK (bulutta)
@@ -166,7 +166,8 @@ https://api.open-meteo.com/v1/forecast?latitude={enlem}&longitude={boylam}&timez
   (`npx expo install @react-navigation/...` **kullanma** — en son sürüm olan 8'i kurabilir.)
 - Diğer paketler **her zaman `npx expo install`** ile (SDK'ya uygun sürüm seçer):
   `npx expo install @react-native-async-storage/async-storage expo-linear-gradient @expo/vector-icons`
-- **Kurulu ek paket:** `expo-splash-screen` (Gün 1). SDK 58'de üst düzey `splash` anahtarı kaldırıldı; açılış ekranı `app.json` → `plugins` → `["expo-splash-screen", { image, imageWidth, resizeMode, backgroundColor }]` ile ayarlanıyor. Expo Go açılışta splash yerine simgeyi gösterir; splash yalnızca APK'da görünür. (Ödev belgesi paket kısıtı koymuyor; kullanıcı onayladı.)
+- **Kurulu ek paketler:** `expo-font` (Gün 2 — `@expo/vector-icons`'un zorunlu eşi; expo-doctor istiyor), `expo-splash-screen` (Gün 1) ve **web desteği** `react-dom` + `react-native-web` + `@expo/metro-runtime` (Gün 2 — kullanıcı hızlı deneme için tarayıcıda açmak istedi; `npx expo start` → `w`).
+- **Web'in sınırları:** web yalnızca hızlı görsel deneme içindir; ödev telefonda değerlendirilir. `Alert.alert` web'de **çalışmaz** (react-native-web'de boş) → ek kural 4 onay penceresi ve "uygulamayı kapat-aç" testi **mutlaka telefonda** yapılır. Web'e özel kod (`Platform.OS === 'web'` dalları, `window.confirm`) **yazma**. SDK 58'de üst düzey `splash` anahtarı kaldırıldı; açılış ekranı `app.json` → `plugins` → `["expo-splash-screen", { image, imageWidth, resizeMode, backgroundColor }]` ile ayarlanıyor. Expo Go açılışta splash yerine simgeyi gösterir; splash yalnızca APK'da görünür. (Ödev belgesi paket kısıtı koymuyor; kullanıcı onayladı.)
 - **Başka paket ekleme** (UI kütüphanesi, state kütüphanesi, axios, lodash, moment, expo-router, NativeWind…). Gerekirse önce kullanıcıya sor, gerekçesini söyle.
 - Her paket ekledikten sonra `npx expo-doctor`.
 
@@ -296,7 +297,7 @@ Kontrol günü 1–30 arasından bir görev kurayla çekilir; **2,5 dakikada, de
 - Kontrolde hoca **bir commit seçip kodda anlattıracak** → commit'ler **küçük ve tek konulu** olsun; bir commit = bir anlaşılır iş.
 - Commit atmak için `/gunluk-commit` skill'i.
 
-### 10.1 Günlük plan (4 Aralık Cuma yazıldı; 12 gün, 10'u şart → 2 gün tampon)
+### 10.1 Günlük plan (4 Aralık Cuma yazıldı; kullanıcı isteğiyle Gün 2 de 4 Ara'da yapıldı → plan bir gün öne kaydı, 15 Ara boş tampon)
 
 Bugünün tarihini her oturumda sistemden al (`Get-Date`) ve aşağıdaki tabloda hangi günde olunduğunu ona göre bul.
 
@@ -305,18 +306,20 @@ Bugünün tarihini her oturumda sistemden al (`Get-Date`) ve aşağıdaki tablod
 | Gün | Tarih | İş | Örnek commit mesajı |
 |---|---|---|---|
 | 1 | 4 Ara Cum | Kurulum, app.json (ad+ikon), .gitignore, README iskeleti, public depo | "Expo projesi kuruldu, uygulama adı ve ikonu eklendi" |
-| 2 | 5 Ara Cmt | React Navigation 7: kök Stack + Bottom Tab, üç boş ekran | "Alt sekme ve stack navigasyonu kuruldu" |
-| 3 | 6 Ara Paz | `tema.js`, Liste ekranının hero + arama kutusu görünümü | "Liste ekranının başlık ve arama kutusu tasarlandı" |
-| 4 | 7 Ara Pzt | `openMeteo.js` → `sehirAra`; arama ile FlatList'e sonuç (debounce) | "Geocoding API ile şehir araması çalışıyor" |
-| 5 | 8 Ara Sal | `SehirKarti`, Detay'a `route.params` ile geçiş | "Şehir kartı eklendi, detaya parametreyle geçiliyor" |
-| 6 | 9 Ara Çar | `tahminGetir` + paralel dizileri birleştirme + Detay FlatList | "Yağış tahmini çekilip günlere dönüştürüldü" |
-| 7 | 10 Ara Per | `havaKodu.js`, `tarih.js`, `GunSatiri` tasarımı, haftalık toplam | "Hava kodu emojiye çevrildi, gün satırları tasarlandı" |
-| 8 | 11 Ara Cum | `kaydedilenler.js` + Detay Kaydet/çıkar düğmesi | "Şehir kaydetme AsyncStorage ile kalıcı hale getirildi" |
-| 9 | 12 Ara Cmt | Kaydedilenler ekranı + **ek kural 4 onay** (iki noktada) | "Kaydedilenlerden çıkarırken onay soruluyor" |
-| 10 | 13 Ara Paz | `eas.json`, **APK build** (kuyruk uzun olabilir, erken yap), ekran görüntüleri, ekran kaydı | "APK yapılandırması ve ekran görüntüleri eklendi" |
-| 11 | 14 Ara Pzt | README tamamlanır (APK + video bağlantısı), `expo-doctor`, `/odev-denetimi` | "README teslim bilgileriyle tamamlandı" |
-| 12 | 15 Ara Sal | Son düzeltmeler, ZIP, **OBİS yükleme (23.59'dan önce, tercihen öğlen)** | "Son kontroller yapıldı" |
+| 2 | 4 Ara Cum (öne alındı) | React Navigation 7: kök Stack + Bottom Tab, üç boş ekran | "Alt sekme ve stack navigasyonu kuruldu" |
+| 3 | 5 Ara Cmt | `tema.js`, Liste ekranının hero + arama kutusu görünümü | "Liste ekranının başlık ve arama kutusu tasarlandı" |
+| 4 | 6 Ara Paz | `openMeteo.js` → `sehirAra`; arama ile FlatList'e sonuç (debounce) | "Geocoding API ile şehir araması çalışıyor" |
+| 5 | 7 Ara Pzt | `SehirKarti`, Detay'a `route.params` ile geçiş | "Şehir kartı eklendi, detaya parametreyle geçiliyor" |
+| 6 | 8 Ara Sal | `tahminGetir` + paralel dizileri birleştirme + Detay FlatList | "Yağış tahmini çekilip günlere dönüştürüldü" |
+| 7 | 9 Ara Çar | `havaKodu.js`, `tarih.js`, `GunSatiri` tasarımı, haftalık toplam | "Hava kodu emojiye çevrildi, gün satırları tasarlandı" |
+| 8 | 10 Ara Per | `kaydedilenler.js` + Detay Kaydet/çıkar düğmesi | "Şehir kaydetme AsyncStorage ile kalıcı hale getirildi" |
+| 9 | 11 Ara Cum | Kaydedilenler ekranı + **ek kural 4 onay** (iki noktada) | "Kaydedilenlerden çıkarırken onay soruluyor" |
+| 10 | 12 Ara Cmt | `eas.json`, **APK build** (kuyruk uzun olabilir, erken yap), ekran görüntüleri, ekran kaydı | "APK yapılandırması ve ekran görüntüleri eklendi" |
+| 11 | 13 Ara Paz | README tamamlanır (APK + video bağlantısı), `expo-doctor`, `/odev-denetimi` | "README teslim bilgileriyle tamamlandı" |
+| 12 | 14 Ara Pzt | Son düzeltmeler, ZIP, **OBİS yükleme (tercihen öğlen)** | "Son kontroller yapıldı" |
+| — | 15 Ara Sal | **Tampon:** kaçırılan bir günün işi ya da son küçük düzeltme (23.59'dan önce) | — |
 
+- **Commit günü sayımı:** 4 Ara zaten 1 gün sayıldı; Gün 2'nin commit'i aynı güne düşerse yeni gün kazandırmaz. 10 farklı gün için 5–15 Ara arasındaki 11 günün en az 9'unda commit gerekir → planı aksatmadan izlemek şart.
 - 15 Aralık sonrası: kod değişmez; **canlı görev provası** (16 Ara) ve kontrol (17 Ara).
 
 ## 11. README.md (zorunlu içerik — eksik madde kalmasın)

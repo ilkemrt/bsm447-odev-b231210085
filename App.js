@@ -9,6 +9,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 
+import { renkler } from './src/tema';
 import ListeEkrani from './src/ekranlar/ListeEkrani';
 import DetayEkrani from './src/ekranlar/DetayEkrani';
 import KaydedilenlerEkrani from './src/ekranlar/KaydedilenlerEkrani';
@@ -20,7 +21,13 @@ const Sekme = createBottomTabNavigator(); // Bottom Tab: alttaki sekme çubuğu
 // Alt sekmeleri kuran bileşen. Kök Stack'in "Sekmeler" ekranı budur.
 function Sekmeler() {
   return (
-    <Sekme.Navigator screenOptions={{ headerShown: false }}>
+    <Sekme.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: renkler.birincil, // seçili sekmenin rengi
+        tabBarInactiveTintColor: renkler.metinIkincil, // diğer sekmelerin rengi
+      }}
+    >
       <Sekme.Screen
         name="Liste"
         component={ListeEkrani}
@@ -56,10 +63,19 @@ export default function App() {
         <Yigin.Navigator>
           {/* Sekmelerin kendi üst başlığı olmasın; başlık yalnızca Detay'da görünür. */}
           <Yigin.Screen name="Sekmeler" component={Sekmeler} options={{ headerShown: false }} />
-          <Yigin.Screen name="Detay" component={DetayEkrani} options={{ title: 'Yağış Tahmini' }} />
+          <Yigin.Screen
+            name="Detay"
+            component={DetayEkrani}
+            options={{
+              title: 'Yağış Tahmini',
+              headerStyle: { backgroundColor: renkler.birincilKoyu }, // başlık çubuğu lacivert
+              headerTintColor: renkler.beyaz, // başlık yazısı ve geri oku beyaz
+            }}
+          />
         </Yigin.Navigator>
       </NavigationContainer>
-      <StatusBar style="dark" />
+      {/* Üst kısımlar koyu mavi olduğu için durum çubuğu yazıları (saat, pil) açık renk. */}
+      <StatusBar style="light" />
     </SafeAreaProvider>
   );
 }

@@ -1,14 +1,15 @@
 // Liste ekranı ("Şehirler" sekmesi).
 // Üstte gradyanlı başlık alanı (hero) ve içinde arama kutusu var.
-// İleride: yazılan şehir geocoding API'de aranıp sonuçlar FlatList ile listelenecek.
+// Yazılan şehir geocoding API'de aranır, sonuçlar FlatList ile listelenir.
 
 // import: başka bir dosyadaki/kütüphanedeki şeyleri kullanmak için (C++'taki #include gibi)
-import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { renkler, bosluk, yaricap, yazi, gradyan } from '../tema';
+import { sehirAra } from '../api/openMeteo';
 
 // Bileşen = ekranda bir parça çizen fonksiyon. Döndürdüğü JSX, ekranda görünecek ağaçtır.
 // export default: bu dosyanın dışarıya verdiği ana şey budur (App.js bunu import eder).
@@ -16,6 +17,37 @@ export default function ListeEkrani() {
   // useState: bileşenin hafızası (hook). arama = kutudaki yazı, setArama = onu değiştiren fonksiyon.
   // setArama çağrılınca React ekranı yeni değerle yeniden çizer.
   const [arama, setArama] = useState('');
+  const [sonuclar, setSonuclar] = useState([]); // API'den gelen şehirler
+
+  // useEffect: "arama" her değiştiğinde içerideki kod çalışır (köşeli parantezdeki liste: [arama]).
+  useEffect(() => {
+    // 2 harften kısa aramada API sonuç vermiyor; istek atmadan listeyi boşalt.
+    if (arama.trim().length < 2) {
+      setSonuclar([]);
+      return;
+    }
+
+    let iptal = false; // bu arama eskidiyse true olacak
+
+    // Her tuşta istek atmamak için 400 ms bekliyoruz; bu sürede yeni harf gelirse aşağıdaki
+    // temizlik fonksiyonu zamanlayıcıyı iptal eder ve yalnızca son yazılan aranır.
+    const zamanlayici = setTimeout(async () => {
+      try {
+        const bulunanlar = await sehirAra(arama);
+        if (!iptal) {
+          setSonuclar(bulunanlar); // geç gelen eski cevap yenisinin üstüne yazmasın
+        }
+      } catch (hata) {
+        console.log('Şehir araması başarısız:', hata); // uygulama çökmesin, yalnızca kayda yaz
+      }
+    }, 400);
+
+    // Temizlik fonksiyonu: "arama" yeniden değişmeden hemen önce çalışır (C++'taki yıkıcı gibi).
+    return () => {
+      iptal = true;
+      clearTimeout(zamanlayici);
+    };
+  }, [arama]);
 
   // Çentik ve durum çubuğunun kapladığı alan; hero'yu bunun altından başlatıyoruz.
   const kenarlar = useSafeAreaInsets();
@@ -48,6 +80,23 @@ export default function ListeEkrani() {
           <Text style={stiller.ipucuYazi}>Yağış tahmini için bir şehir ara</Text>
         </View>
       )}
+
+      {/* FlatList: yalnızca ekranda görünen satırları çizen liste. */}
+      <FlatList
+        data={sonuclar}
+        keyExtractor={(item) => String(item.id)} // her satırın benzersiz anahtarı: şehir id'si
+        renderItem={({ item }) => (
+          <View style={stiller.satir}>
+            <Text style={stiller.satirBaslik}>{item.name}</Text>
+            {/* admin1 (il/eyalet) gelmeyebilir; o zaman yalnızca ülke yazılır. */}
+            <Text style={stiller.satirAlt}>
+              {item.admin1 ? `${item.admin1} · ${item.country}` : item.country}
+            </Text>
+          </View>
+        )}
+        contentContainerStyle={stiller.listeIci}
+        keyboardShouldPersistTaps="handled" // klavye açıkken satıra ilk dokunuş da çalışsın
+      />
     </View>
   );
 }
@@ -100,5 +149,27 @@ const stiller = StyleSheet.create({
     fontSize: yazi.normal,
     color: renkler.metinIkincil,
     marginTop: bosluk.s,
+  },
+  listeIci: {
+    padding: bosluk.l,
+  },
+  // Geçici sade satır; yarın (Gün 5) SehirKarti bileşenine dönüşecek.
+  satir: {
+    backgroundColor: renkler.kart,
+    borderRadius: yaricap.m,
+    borderWidth: 1,
+    borderColor: renkler.kenar,
+    padding: bosluk.l,
+    marginBottom: bosluk.m, // kartlar arası boşluk (ayraç çizgisi yok)
+  },
+  satirBaslik: {
+    fontSize: yazi.orta,
+    fontWeight: '600',
+    color: renkler.metin,
+  },
+  satirAlt: {
+    fontSize: yazi.kucuk,
+    color: renkler.metinIkincil,
+    marginTop: bosluk.xs,
   },
 });

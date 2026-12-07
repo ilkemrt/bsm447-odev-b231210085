@@ -1,6 +1,7 @@
 // Liste ekranı ("Şehirler" sekmesi).
 // Üstte gradyanlı başlık alanı (hero) ve içinde arama kutusu var.
 // Yazılan şehir geocoding API'de aranır, sonuçlar FlatList ile listelenir.
+// Bir şehre dokununca Detay ekranı o şehirle (route.params) açılır.
 
 // import: başka bir dosyadaki/kütüphanedeki şeyleri kullanmak için (C++'taki #include gibi)
 import { useEffect, useState } from 'react';
@@ -10,10 +11,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { renkler, bosluk, yaricap, yazi, gradyan } from '../tema';
 import { sehirAra } from '../api/openMeteo';
+import SehirKarti from '../bilesenler/SehirKarti';
 
 // Bileşen = ekranda bir parça çizen fonksiyon. Döndürdüğü JSX, ekranda görünecek ağaçtır.
 // export default: bu dosyanın dışarıya verdiği ana şey budur (App.js bunu import eder).
-export default function ListeEkrani() {
+// { navigation }: React Navigation her ekrana bu nesneyi verir; ekranlar arası geçiş onunla yapılır.
+export default function ListeEkrani({ navigation }) {
   // useState: bileşenin hafızası (hook). arama = kutudaki yazı, setArama = onu değiştiren fonksiyon.
   // setArama çağrılınca React ekranı yeni değerle yeniden çizer.
   const [arama, setArama] = useState('');
@@ -48,6 +51,20 @@ export default function ListeEkrani() {
       clearTimeout(zamanlayici);
     };
   }, [arama]);
+
+  // Bir şehre dokununca: API'nin uzun cevabından yalnızca gereken alanları alıp Detay'a gönder.
+  // Aynı biçim ileride Kaydedilenler'e de yazılacak: { id, name, admin1, country, latitude, longitude }
+  function detayaGit(item) {
+    const sehir = {
+      id: item.id,
+      name: item.name,
+      admin1: item.admin1,
+      country: item.country,
+      latitude: item.latitude,
+      longitude: item.longitude,
+    };
+    navigation.navigate('Detay', { sehir }); // { sehir } → { sehir: sehir } kısaltması
+  }
 
   // Çentik ve durum çubuğunun kapladığı alan; hero'yu bunun altından başlatıyoruz.
   const kenarlar = useSafeAreaInsets();
@@ -85,15 +102,8 @@ export default function ListeEkrani() {
       <FlatList
         data={sonuclar}
         keyExtractor={(item) => String(item.id)} // her satırın benzersiz anahtarı: şehir id'si
-        renderItem={({ item }) => (
-          <View style={stiller.satir}>
-            <Text style={stiller.satirBaslik}>{item.name}</Text>
-            {/* admin1 (il/eyalet) gelmeyebilir; o zaman yalnızca ülke yazılır. */}
-            <Text style={stiller.satirAlt}>
-              {item.admin1 ? `${item.admin1} · ${item.country}` : item.country}
-            </Text>
-          </View>
-        )}
+        // Her satır bir SehirKarti; dokununca o satırın şehriyle detayaGit çağrılır.
+        renderItem={({ item }) => <SehirKarti sehir={item} onPress={() => detayaGit(item)} />}
         contentContainerStyle={stiller.listeIci}
         keyboardShouldPersistTaps="handled" // klavye açıkken satıra ilk dokunuş da çalışsın
       />
@@ -152,24 +162,5 @@ const stiller = StyleSheet.create({
   },
   listeIci: {
     padding: bosluk.l,
-  },
-  // Geçici sade satır; yarın (Gün 5) SehirKarti bileşenine dönüşecek.
-  satir: {
-    backgroundColor: renkler.kart,
-    borderRadius: yaricap.m,
-    borderWidth: 1,
-    borderColor: renkler.kenar,
-    padding: bosluk.l,
-    marginBottom: bosluk.m, // kartlar arası boşluk (ayraç çizgisi yok)
-  },
-  satirBaslik: {
-    fontSize: yazi.orta,
-    fontWeight: '600',
-    color: renkler.metin,
-  },
-  satirAlt: {
-    fontSize: yazi.kucuk,
-    color: renkler.metinIkincil,
-    marginTop: bosluk.xs,
   },
 });

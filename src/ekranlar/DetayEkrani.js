@@ -4,8 +4,11 @@
 
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
-import { renkler, bosluk, yaricap, yazi } from '../tema';
+import { LinearGradient } from 'expo-linear-gradient';
+import { renkler, bosluk, yaricap, yazi, gradyan } from '../tema';
 import { tahminGetir } from '../api/openMeteo';
+import { havaEmojisi } from '../yardimcilar/havaKodu';
+import GunSatiri from '../bilesenler/GunSatiri';
 
 // { route }: React Navigation'ın verdiği nesne; route.params, navigate('Detay', { sehir })
 // çağrısında gönderilen değerleri taşır. Global değişken yok: şehir yalnızca buradan gelir.
@@ -38,8 +41,14 @@ export default function DetayEkrani({ route }) {
 
   const altSatir = sehir.admin1 ? `${sehir.admin1} · ${sehir.country}` : sehir.country;
 
+  // Haftalık toplam yağış: tüm günlerin mm değerlerini topla (C++'taki range-for döngüsü gibi).
+  let haftalikToplam = 0;
+  for (const gun of gunler) {
+    haftalikToplam += gun.yagisMm;
+  }
+
   return (
-    // Tek bir FlatList: şehir bilgisi listenin başlığında (ListHeaderComponent), günler satırlarda.
+    // Tek bir FlatList: şehir kartı listenin başlığında (ListHeaderComponent), günler satırlarda.
     // Böylece iç içe kaydırma alanı (ScrollView içinde FlatList) olmaz.
     <FlatList
       style={stiller.ekran}
@@ -47,19 +56,31 @@ export default function DetayEkrani({ route }) {
       data={gunler}
       keyExtractor={(item) => item.tarih} // her gün tek tarih → benzersiz anahtar
       ListHeaderComponent={
-        <View style={stiller.baslikAlani}>
-          <Text style={stiller.ad}>{sehir.name}</Text>
-          <Text style={stiller.alt}>{altSatir}</Text>
+        <View>
+          <LinearGradient colors={gradyan} style={stiller.sehirKarti}>
+            <View style={stiller.sehirUst}>
+              <View style={stiller.sehirYazilar}>
+                <Text style={stiller.ad}>{sehir.name}</Text>
+                <Text style={stiller.alt}>{altSatir}</Text>
+              </View>
+              {/* API'nin ilk günü bugündür; tahmin gelince bugünün emojisini büyük göster. */}
+              {gunler.length > 0 && (
+                <Text style={stiller.bugunEmoji}>{havaEmojisi(gunler[0].havaKodu)}</Text>
+              )}
+            </View>
+
+            {gunler.length > 0 && (
+              <Text style={stiller.toplam}>
+                Bu hafta toplam{' '}
+                <Text style={stiller.toplamSayi}>{haftalikToplam.toFixed(1).replace('.', ',')} mm</Text>
+              </Text>
+            )}
+          </LinearGradient>
+
+          <Text style={stiller.bolumBaslik}>7 Günlük Yağış</Text>
         </View>
       }
-      renderItem={({ item }) => (
-        <View style={stiller.gun}>
-          <Text style={stiller.tarih}>{item.tarih}</Text>
-          <Text style={stiller.deger}>{item.yagisMm} mm</Text>
-          {/* Olasılık bazı günlerde null gelebilir → "–" yaz. */}
-          <Text style={stiller.deger}>%{item.yagisOlasiligi ?? '–'}</Text>
-        </View>
-      )}
+      renderItem={({ item }) => <GunSatiri gun={item} />}
     />
   );
 }
@@ -72,37 +93,44 @@ const stiller = StyleSheet.create({
   listeIci: {
     padding: bosluk.l,
   },
-  baslikAlani: {
-    marginBottom: bosluk.l,
+  sehirKarti: {
+    borderRadius: yaricap.l,
+    padding: bosluk.xl,
+  },
+  sehirUst: {
+    flexDirection: 'row', // yazılar solda, emoji sağda
+    alignItems: 'center',
+  },
+  sehirYazilar: {
+    flex: 1,
   },
   ad: {
     fontSize: yazi.buyuk,
     fontWeight: 'bold',
-    color: renkler.metin,
+    color: renkler.beyaz,
   },
   alt: {
     fontSize: yazi.normal,
-    color: renkler.metinIkincil,
+    color: renkler.beyaz,
+    opacity: 0.8,
     marginTop: bosluk.xs,
   },
-  gun: {
-    flexDirection: 'row', // tarih, mm ve olasılık yan yana
-    alignItems: 'center',
-    backgroundColor: renkler.kart,
-    borderRadius: yaricap.m,
-    borderWidth: 1,
-    borderColor: renkler.kenar,
-    padding: bosluk.l,
-    marginBottom: bosluk.s,
+  bugunEmoji: {
+    fontSize: 56,
   },
-  tarih: {
-    flex: 1, // kalan genişliği tarih alsın, değerler sağa yaslansın
+  toplam: {
     fontSize: yazi.normal,
-    color: renkler.metin,
+    color: renkler.beyaz,
+    marginTop: bosluk.l,
   },
-  deger: {
-    fontSize: yazi.normal,
+  toplamSayi: {
+    fontWeight: 'bold',
+  },
+  bolumBaslik: {
+    fontSize: yazi.orta,
+    fontWeight: 'bold',
     color: renkler.metin,
-    marginLeft: bosluk.l,
+    marginTop: bosluk.xl,
+    marginBottom: bosluk.m,
   },
 });

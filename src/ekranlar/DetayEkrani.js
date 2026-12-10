@@ -3,10 +3,12 @@
 // enlem/boylamıyla 7 günlük yağış tahminini çekip günleri FlatList ile gösterir.
 
 import { useEffect, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { renkler, bosluk, yaricap, yazi, gradyan } from '../tema';
 import { tahminGetir } from '../api/openMeteo';
+import { kayitliMi, sehirKaydet, sehirCikar } from '../depolama/kaydedilenler';
 import { havaEmojisi } from '../yardimcilar/havaKodu';
 import GunSatiri from '../bilesenler/GunSatiri';
 
@@ -15,6 +17,27 @@ import GunSatiri from '../bilesenler/GunSatiri';
 export default function DetayEkrani({ route }) {
   const { sehir } = route.params; // route.params.sehir'i "sehir" adlı değişkene al
   const [gunler, setGunler] = useState([]); // { tarih, yagisMm, yagisOlasiligi, havaKodu } dizisi
+  const [kayitli, setKayitli] = useState(false); // bu şehir Kaydedilenler'de mi?
+
+  // Ekran açılınca bu şehrin daha önce kaydedilip kaydedilmediğini depodan sor.
+  useEffect(() => {
+    async function durumuOku() {
+      const sonuc = await kayitliMi(sehir.id);
+      setKayitli(sonuc);
+    }
+    durumuOku();
+  }, [sehir]);
+
+  // Düğmeye basılınca: kayıtlıysa çıkar, değilse kaydet; sonra düğme yazısını güncelle.
+  async function kaydetVeyaCikar() {
+    if (kayitli) {
+      await sehirCikar(sehir.id);
+      setKayitli(false);
+    } else {
+      await sehirKaydet(sehir);
+      setKayitli(true);
+    }
+  }
 
   // Ekran açılınca bir kez tahmini çek ([sehir] → şehir değişirse yeniden çek).
   useEffect(() => {
@@ -77,6 +100,15 @@ export default function DetayEkrani({ route }) {
             )}
           </LinearGradient>
 
+          {/* Düğmenin rengi iki durumda da aynı; yalnızca yazısı değişir. */}
+          <Pressable
+            onPress={kaydetVeyaCikar}
+            style={({ pressed }) => [stiller.dugme, pressed && { opacity: 0.7 }]}
+          >
+            <Ionicons name="bookmark-outline" size={20} color={renkler.beyaz} />
+            <Text style={stiller.dugmeYazi}>{kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}</Text>
+          </Pressable>
+
           <Text style={stiller.bolumBaslik}>7 Günlük Yağış</Text>
         </View>
       }
@@ -125,6 +157,21 @@ const stiller = StyleSheet.create({
   },
   toplamSayi: {
     fontWeight: 'bold',
+  },
+  dugme: {
+    flexDirection: 'row', // simge ve yazı yan yana
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: renkler.birincil,
+    borderRadius: yaricap.m,
+    paddingVertical: bosluk.m,
+    marginTop: bosluk.l,
+  },
+  dugmeYazi: {
+    fontSize: yazi.normal,
+    fontWeight: 'bold',
+    color: renkler.beyaz,
+    marginLeft: bosluk.s,
   },
   bolumBaslik: {
     fontSize: yazi.orta,

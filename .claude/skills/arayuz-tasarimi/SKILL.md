@@ -38,7 +38,7 @@ Tüm renkler buradan gelir; dosyalarda çıplak hex yazma (öğrenci canlı gör
 
 ### Kaydedilenler
 - Üstte sade büyük başlık "Kaydedilenler" (hero yok ya da ince gradyan şerit — Liste ile tutarlı ol).
-- Satır: `SehirKarti` (dokunma **yok** — canlı görev 24), sağda `trash-outline` (`tehlike`) `Pressable` → onaylı silme (ek kural 4).
+- Satır: `SehirKarti`; dokununca Detay açılır (canlı görev 24 — kullanıcı isteğiyle uygulamada var), sağda `trash-outline` (`tehlike`) `Pressable` → onaylı silme (ek kural 4).
 - Boşken özel ekran **yok** (canlı görev 6).
 
 ### Sekmeler

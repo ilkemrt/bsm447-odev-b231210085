@@ -1,6 +1,6 @@
 // Kaydedilenler ekranı ("Kaydedilenler" sekmesi).
 // AsyncStorage'daki kayıtlı şehirleri listeler; ekran her açıldığında depodan yeniden okur.
-// Satırdaki çöp kutusu şehri çıkarır, ama önce "Emin misiniz?" diye sorar (ek kural 4).
+// Şehre dokununca Detay açılır; çöp kutusu şehri çıkarır, ama önce "Emin misiniz?" diye sorar (ek kural 4).
 
 import { useCallback, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
@@ -11,7 +11,8 @@ import { renkler, bosluk, yaricap, yazi, gradyan } from '../tema';
 import { kaydedilenleriGetir, sehirCikar } from '../depolama/kaydedilenler';
 import SehirKarti from '../bilesenler/SehirKarti';
 
-export default function KaydedilenlerEkrani() {
+// { navigation }: Detay ekranına geçmek için (Liste ekranındaki gibi).
+export default function KaydedilenlerEkrani({ navigation }) {
   const [kayitlar, setKayitlar] = useState([]); // kayıtlı şehirler
   const kenarlar = useSafeAreaInsets(); // durum çubuğunun kapladığı alan
 
@@ -57,8 +58,14 @@ export default function KaydedilenlerEkrani() {
       <FlatList
         data={kayitlar}
         keyExtractor={(item) => String(item.id)} // her satırın anahtarı: şehir id'si
-        // onPress vermiyoruz: satıra dokunmak bir şey yapmaz, yalnızca çöp kutusu çalışır.
-        renderItem={({ item }) => <SehirKarti sehir={item} onSil={() => silmeyiSor(item)} />}
+        // Kayıt, Liste'den gelenle aynı biçimde saklandığı için Detay'a doğrudan gönderilebilir.
+        renderItem={({ item }) => (
+          <SehirKarti
+            sehir={item}
+            onPress={() => navigation.navigate('Detay', { sehir: item })}
+            onSil={() => silmeyiSor(item)}
+          />
+        )}
         contentContainerStyle={stiller.listeIci}
       />
     </View>

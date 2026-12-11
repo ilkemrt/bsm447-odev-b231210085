@@ -143,7 +143,7 @@ https://api.open-meteo.com/v1/forecast?latitude={enlem}&longitude={boylam}&timez
 ```js
 { id, name, admin1, country, latitude, longitude }
 ```
-- Kaydedilenler'den Detay'a geçiş (canlı görev 24) aynı nesneyle çalışabilsin diye kayıtta da bu biçim kullanılır.
+- Kaydedilenler'den Detay'a geçiş (canlı görev 24 — uygulamada var) aynı nesneyle çalışsın diye kayıtta da bu biçim kullanılır.
 
 ### 5.2 Kalıcı veri — AsyncStorage
 - Paket: `@react-native-async-storage/async-storage`.
@@ -274,7 +274,7 @@ Kontrol günü 1–30 arasından bir görev kurayla çekilir; **2,5 dakikada, de
 | 21 | Hata mesajı + Tekrar dene | Sadece `try/catch` + `console.log`; ekranda mesaj **yok**. |
 | 22 | Yeni alan (hoca seçer) | Yalnız varyant b alanları gösteriliyor. |
 | 23 | Başlıkta kaydın adı | Detay başlığı **sabit** "Yağış Tahmini". Şehir adı gövdedeki kartta. |
-| 24 | Kaydedilenlerden detaya | Kaydedilenler satırına **dokunmak bir şey yapmaz** (yalnız silme düğmesi). |
+| 24 | Kaydedilenlerden detaya | **Uygulamada VAR** (11 Ara, kullanıcı isteğiyle): Kaydedilenler satırına dokununca Detay açılır. Kurada çıkarsa yapılacak iş yok. |
 | 25 | Hakkında ekranı | Yok. |
 | 26 | Sekme etiketi ve simgesi | `tabBarLabel` + `tabBarIcon` (Ionicons) açıkça yazılı. |
 | 27 | Tümünü sil | Yok. |

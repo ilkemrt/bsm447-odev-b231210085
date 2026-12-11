@@ -136,6 +136,7 @@ Dosya adları CLAUDE.md §8'deki yapıya göredir. Kod değiştiyse bu notları 
 - **Çözüm notu:** `options={({ route }) => ({ title: route.params.sehir.name })}`. Alternatif: Detay'da `useLayoutEffect(() => navigation.setOptions({ title: sehir.name }), [])`.
 
 ### 24 · Kaydedilenlerden detaya
+- **Durum:** 11 Ara'da kullanıcı isteğiyle uygulamaya eklendi; kurada çıkarsa "zaten var" denir, gösterilir. Provada çekme.
 - **İstenen:** Kaydedilenler'deki bir kayda dokununca aynı Detay ekranı o kayıtla açılsın.
 - **Nerede:** `KaydedilenlerEkrani.js`.
 - **Çözüm notu:** kayıtlı nesne Liste'dekiyle aynı biçimde olduğu için: `onPress={() => navigation.navigate('Detay', { sehir: item })}`. (Tab içindeki ekrandan kök Stack'teki Detay'a `navigate` çalışır.)

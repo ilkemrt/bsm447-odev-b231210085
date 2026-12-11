@@ -1,6 +1,6 @@
 // Uygulamanın giriş bileşeni: TÜM navigasyon burada tanımlı.
-// Düzen: kök Stack → "Sekmeler" (alt sekmeler: Şehirler, Kaydedilenler) + "Detay".
-// Detay, Stack sayesinde sekmelerin üstünde açılır ve geri tuşuyla kapanır.
+// Düzen: kök Stack → "Sekmeler" (alt sekmeler: Şehirler, Kaydedilenler) + "Detay" + "Saatlik".
+// Detay, Stack sayesinde sekmelerin üstünde açılır; Saatlik de Detay'ın üstünde. Geri tuşuyla kapanırlar.
 
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { renkler } from './src/tema';
 import ListeEkrani from './src/ekranlar/ListeEkrani';
 import DetayEkrani from './src/ekranlar/DetayEkrani';
 import KaydedilenlerEkrani from './src/ekranlar/KaydedilenlerEkrani';
+import SaatlikEkrani from './src/ekranlar/SaatlikEkrani';
 
 // İki navigatör nesnesi oluşturuyoruz. Her biri bir Navigator ve Screen bileşeni verir.
 const Yigin = createNativeStackNavigator(); // Stack: ekranlar üst üste biner (C++'taki std::stack gibi)
@@ -70,6 +71,15 @@ export default function App() {
               title: 'Yağış Tahmini',
               headerStyle: { backgroundColor: renkler.birincilKoyu }, // başlık çubuğu lacivert
               headerTintColor: renkler.beyaz, // başlık yazısı ve geri oku beyaz
+            }}
+          />
+          <Yigin.Screen
+            name="Saatlik"
+            component={SaatlikEkrani}
+            options={{
+              title: 'Saatlik Yağış',
+              headerStyle: { backgroundColor: renkler.birincilKoyu },
+              headerTintColor: renkler.beyaz,
             }}
           />
         </Yigin.Navigator>

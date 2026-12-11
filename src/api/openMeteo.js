@@ -11,6 +11,11 @@ const GEOCODING_URL = 'https://geocoding-api.open-meteo.com/v1/search?count=10&l
 const FORECAST_URL =
   'https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&daily=precipitation_sum,precipitation_probability_max,weather_code';
 
+// Saatlik yağış (aynı forecast API'si, günlük yerine saatlik alanlar). Yalnızca seçilen günün
+// 24 saati istenir: start_date = end_date = o gün. 7 günlük tablonun varyant adresi (FORECAST_URL) değişmez.
+const SAATLIK_URL =
+  'https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipitation,precipitation_probability,weather_code';
+
 // Yazılan metinle şehir arar ve bulunan şehirlerin dizisini döndürür.
 // async: fonksiyon içinde "await" ile cevabı bekleyebiliriz; geriye bir Promise döner
 // (C++'taki std::future gibi: sonuç hemen değil, hazır olunca gelir).
@@ -47,8 +52,31 @@ export function gunleriBirlestir(veri) {
     tarih, // "2026-12-08" (tarih: tarih kısaltması)
     yagisMm: veri.daily.precipitation_sum[i], // o günün toplam yağışı (mm)
     yagisOlasiligi: veri.daily.precipitation_probability_max[i], // en yüksek yağış olasılığı (%), null olabilir
-    havaKodu: veri.daily.weather_code[i], // hava durumu kodu (emojiye ileride çevrilecek)
+    havaKodu: veri.daily.weather_code[i], // hava durumu kodu (havaKodu.js emojiye çevirir)
   }));
 
   return gunler;
+}
+
+// Verilen konumun, verilen gündeki ("2026-12-12") 24 saatlik yağışını çeker.
+export async function saatlikTahminGetir(enlem, boylam, tarih) {
+  const adres = `${SAATLIK_URL}&latitude=${enlem}&longitude=${boylam}&start_date=${tarih}&end_date=${tarih}`;
+
+  const cevap = await fetch(adres);
+  const veri = await cevap.json();
+
+  return saatleriBirlestir(veri);
+}
+
+// Saatlik cevap da paralel diziler hâlinde gelir (hourly.time, hourly.…);
+// günlerdeki gibi her saat için tek bir nesnede topluyoruz.
+export function saatleriBirlestir(veri) {
+  const saatler = veri.hourly.time.map((zaman, i) => ({
+    saat: zaman.split('T')[1], // "2026-12-12T14:00" → "14:00"
+    yagisMm: veri.hourly.precipitation[i], // o saatteki yağış (mm)
+    yagisOlasiligi: veri.hourly.precipitation_probability[i], // yağış olasılığı (%), null olabilir
+    havaKodu: veri.hourly.weather_code[i],
+  }));
+
+  return saatler;
 }

@@ -67,7 +67,8 @@ eas build -p android --profile preview   # APK (bulutta)
 |---|---|---|
 | **Liste** (sekme: "Şehirler") | Arama kutusuna yazılan şehri **geocoding API**'de arar, sonuçları listeler. Satıra dokununca Detay açılır. | `fetch` + `useEffect`, `FlatList`, `TextInput` |
 | **Detay** (Stack) | Seçilen şehrin `latitude`/`longitude` değeriyle **forecast** isteği; **7 günlük yağış tablosu**. **"Kaydet" / "Kaydedilenlerden çıkar"** düğmesi burada. | React Navigation Stack, `route.params` |
-| **Kaydedilenler** (sekme) | Kaydedilen şehirler; uygulama kapatılıp açılınca **yerinde durur**. Satırdaki çöp kutusu düğmesi kaydı çıkarır (**onaylı**). | **AsyncStorage** |
+| **Kaydedilenler** (sekme) | Kaydedilen şehirler; uygulama kapatılıp açılınca **yerinde durur**. Satırdaki çöp kutusu düğmesi kaydı çıkarır (**onaylı**). Satıra dokununca Detay açılır. | **AsyncStorage** |
+| **Saatlik** (Stack, Detay'ın üstünde) | **Kullanıcı isteğiyle eklendi (11 Ara, belgede yok):** Detay'da bir güne dokununca o günün **24 saatlik yağışı** (saat, emoji, mm, olasılık çubuğu). Ayrı bir istekle çekilir (§4.2a). | `route.params` (`{ sehir, tarih }`) |
 
 ### 3.2 Navigasyon düzeni (belgeden: "Liste ve Kaydedilenler alt sekmelerde; Detay, Stack ile bunların üstünde açılır")
 
@@ -78,7 +79,8 @@ SafeAreaProvider (react-native-safe-area-context)
         ├── "Sekmeler"  (headerShown: false) → Bottom Tab (createBottomTabNavigator)
         │     ├── "Liste"          tabBarLabel "Şehirler",      Ionicons search / search-outline
         │     └── "Kaydedilenler"  tabBarLabel "Kaydedilenler", Ionicons bookmark / bookmark-outline
-        └── "Detay"     (Stack başlığı GÖRÜNÜR, sabit başlık: "Yağış Tahmini")
+        ├── "Detay"     (Stack başlığı GÖRÜNÜR, sabit başlık: "Yağış Tahmini")
+        └── "Saatlik"   (Stack başlığı GÖRÜNÜR, sabit başlık: "Saatlik Yağış") — Detay'daki güne dokununca
 ```
 - Tüm navigasyon tanımı **`App.js`** içinde dursun (canlı görev 25–26 için tek yerden değiştirilebilsin).
 - Detay'a geçiş: `navigation.navigate('Detay', { sehir: item })` — `sehir` nesnesi §5.1'deki biçimde.
@@ -108,8 +110,16 @@ https://api.open-meteo.com/v1/forecast?latitude={enlem}&longitude={boylam}&timez
 - Yalnızca **varyant b alanlarını** göster (sıcaklık, rüzgâr, UV **yok** — onlar a/c/d varyantları).
 - `precipitation_probability_max` bazı günlerde `null` olabilir → "–" yaz.
 
+### 4.2a Saatlik yağış (kullanıcı isteği, belgede yok)
+```
+https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipitation,precipitation_probability,weather_code&latitude={enlem}&longitude={boylam}&start_date={tarih}&end_date={tarih}
+```
+- **Ayrı bir adres (`SAATLIK_URL`)**: 7 günlük tablonun varyant b adresi (§4.2) **değişmedi**. Yalnızca seçilen günün 24 saati istenir.
+- Cevap paralel diziler: `hourly.time[]` ("2026-12-12T14:00"), `hourly.precipitation[]`, `hourly.precipitation_probability[]` (null olabilir), `hourly.weather_code[]` → `saatleriBirlestir` ile `{ saat, yagisMm, yagisOlasiligi, havaKodu }`. `keyExtractor`: `item.saat`.
+- Yalnız yağış alanları (sıcaklık vb. yine **yok**).
+
 ### 4.3 URL'ler tek yerde
-- İki adres de `src/api/openMeteo.js` içinde, **tüm parametreler okunur şekilde** (template string) dursun. Canlı görev 19 ("parametreyi hocanın söylediği değerle değiştir": `count`, `language`, `forecast_days`, `timezone`…) bu dosyada 10 saniyede yapılabilmeli.
+- Üç adres de (`GEOCODING_URL`, `FORECAST_URL`, `SAATLIK_URL`) `src/api/openMeteo.js` içinde, **tüm parametreler okunur şekilde** (template string) dursun. Canlı görev 19 ("parametreyi hocanın söylediği değerle değiştir": `count`, `language`, `forecast_days`, `timezone`…) bu dosyada 10 saniyede yapılabilmeli.
 
 ### 4.4 Konuya özel beklenti (zorunlu — değerlendirilir)
 1. **Paralel dizileri birleştir:** tahmin cevabındaki paralel diziler (`daily.time`, `daily.…`) **tek bir nesne dizisinde** birleştirilip **`FlatList` ile** gösterilecek:
@@ -234,7 +244,8 @@ https://api.open-meteo.com/v1/forecast?latitude={enlem}&longitude={boylam}&timez
       └── ekranlar/
           ├── ListeEkrani.js
           ├── DetayEkrani.js
-          └── KaydedilenlerEkrani.js
+          ├── KaydedilenlerEkrani.js
+          └── SaatlikEkrani.js          # kullanıcı isteğiyle (11 Ara): bir günün 24 saati
   ```
 - **İsimlendirme Türkçe** (ASCII: `sehirAra`, `gunler`, `yukleniyor`). API alan adları (`latitude`, `precipitation_sum`) olduğu gibi kalır.
 - **Fonksiyon bileşen + hook** (`useState`, `useEffect`, `useFocusEffect`). Sınıf bileşeni yok. Özel hook yazma.

@@ -14,7 +14,8 @@ import GunSatiri from '../bilesenler/GunSatiri';
 
 // { route }: React Navigation'ın verdiği nesne; route.params, navigate('Detay', { sehir })
 // çağrısında gönderilen değerleri taşır. Global değişken yok: şehir yalnızca buradan gelir.
-export default function DetayEkrani({ route }) {
+// { navigation }: güne dokununca Saatlik ekranına geçmek için.
+export default function DetayEkrani({ route, navigation }) {
   const { sehir } = route.params; // route.params.sehir'i "sehir" adlı değişkene al
   const [gunler, setGunler] = useState([]); // { tarih, yagisMm, yagisOlasiligi, havaKodu } dizisi
   const [kayitli, setKayitli] = useState(false); // bu şehir Kaydedilenler'de mi?
@@ -123,7 +124,10 @@ export default function DetayEkrani({ route }) {
           <Text style={stiller.bolumBaslik}>7 Günlük Yağış</Text>
         </View>
       }
-      renderItem={({ item }) => <GunSatiri gun={item} />}
+      // Güne dokununca o günün saatlik yağışı açılır; şehir ve tarih route.params ile gider.
+      renderItem={({ item }) => (
+        <GunSatiri gun={item} onPress={() => navigation.navigate('Saatlik', { sehir, tarih: item.tarih })} />
+      )}
     />
   );
 }

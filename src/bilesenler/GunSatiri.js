@@ -1,19 +1,22 @@
 // Detay ekranındaki bir günün satırı: solda gün adı ve tarih, ortada hava emojisi,
 // sağda yağış miktarı (mm) ve yağış olasılığını gösteren yatay çubuk.
+// Satıra dokununca onPress çalışır (Detay, o günün saatlik ekranını açar).
 
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { renkler, bosluk, yaricap, yazi } from '../tema';
 import { havaEmojisi } from '../yardimcilar/havaKodu';
 import { gunAdi, kisaTarih } from '../yardimcilar/tarih';
 
 // gun: { tarih, yagisMm, yagisOlasiligi, havaKodu } (openMeteo.js'teki gunleriBirlestir'den)
-export default function GunSatiri({ gun }) {
+export default function GunSatiri({ gun, onPress }) {
   // toFixed(1): virgülden sonra 1 basamak ("2.40" → "2.4"); replace: Türkçe yazım için nokta → virgül.
   const mm = gun.yagisMm.toFixed(1).replace('.', ',');
   const olasilik = gun.yagisOlasiligi; // bazı günlerde null gelebilir
 
   return (
-    <View style={stiller.kart}>
+    // Pressable: basılıyken satır hafif soluklaşır (SehirKarti'ndaki gibi).
+    <Pressable onPress={onPress} style={({ pressed }) => [stiller.kart, pressed && { opacity: 0.7 }]}>
       <View style={stiller.solSutun}>
         <Text style={stiller.gunAdi}>{gunAdi(gun.tarih)}</Text>
         <Text style={stiller.tarih}>{kisaTarih(gun.tarih)}</Text>
@@ -33,7 +36,10 @@ export default function GunSatiri({ gun }) {
           <Text style={stiller.yuzde}>{olasilik === null ? '–' : `%${olasilik}`}</Text>
         </View>
       </View>
-    </View>
+
+      {/* Ok: satırın açılabildiğini (saatlik ekrana gittiğini) gösterir. */}
+      <Ionicons name="chevron-forward" size={18} color={renkler.metinIkincil} style={stiller.ok} />
+    </Pressable>
   );
 }
 
@@ -88,6 +94,9 @@ const stiller = StyleSheet.create({
   cubukIc: {
     height: '100%',
     backgroundColor: renkler.vurgu,
+  },
+  ok: {
+    marginLeft: bosluk.s,
   },
   yuzde: {
     width: 40, // "%100" sığsın, çubuklar aynı uzunlukta kalsın

@@ -3,7 +3,7 @@
 // enlem/boylamıyla 7 günlük yağış tahminini çekip günleri FlatList ile gösterir.
 
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { renkler, bosluk, yaricap, yazi, gradyan } from '../tema';
@@ -31,9 +31,20 @@ export default function DetayEkrani({ route }) {
   // Düğmeye basılınca: kayıtlıysa çıkar, değilse kaydet; sonra düğme yazısını güncelle.
   async function kaydetVeyaCikar() {
     if (kayitli) {
-      await sehirCikar(sehir.id);
-      setKayitli(false);
+      // Ek kural 4: çıkarmadan önce onay sor. "Vazgeç"te hiçbir şey yapılmaz, kayıt kalır.
+      Alert.alert('Emin misiniz?', `${sehir.name} kaydedilenlerden çıkarılacak.`, [
+        { text: 'Vazgeç', style: 'cancel' },
+        {
+          text: 'Çıkar',
+          style: 'destructive',
+          onPress: async () => {
+            await sehirCikar(sehir.id);
+            setKayitli(false);
+          },
+        },
+      ]);
     } else {
+      // Kaydederken onay sorulmaz.
       await sehirKaydet(sehir);
       setKayitli(true);
     }

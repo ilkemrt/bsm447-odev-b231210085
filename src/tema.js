@@ -4,9 +4,9 @@
 
 // export const: bu sabiti başka dosyalara açıyoruz; { renkler } diye import edilir.
 export const renkler = {
-  arkaPlan: '#F1F5F9', // ekranların zemini (açık gri-mavi)
+  arkaPlan: '#DBEAFE', // ekranların zemini (canlı açık mavi)
   kart: '#FFFFFF', // kartların zemini
-  kenar: '#E2E8F0', // ince kenarlık çizgisi
+  kenar: '#FFFFFF', // kart kenarlığı: beyaz, mavi zeminde yumuşak bir çerçeve gibi durur
   birincil: '#2563EB', // ana mavi (düğmeler, seçili sekme)
   birincilKoyu: '#1E3A8A', // koyu lacivert
   vurgu: '#0EA5E9', // açık mavi vurgu (olasılık çubuğu)
@@ -28,3 +28,7 @@ export const yazi = { dev: 32, buyuk: 22, orta: 17, normal: 15, kucuk: 13 };
 
 // Başlık alanındaki renk geçişi: koyu laciverttan açık maviye.
 export const gradyan = ['#1E3A8A', '#2563EB', '#0EA5E9'];
+
+// Şehir kartı ve gün satırının zemini: beyazdan çok açık maviye yumuşak geçiş (fade).
+// (Bitiş rengi vurguAcik'ten bir ton açık: olasılık çubuğunun boş kısmı zeminde kaybolmasın.)
+export const kartGradyan = ['#FFFFFF', '#EFF6FF'];

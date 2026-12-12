@@ -199,8 +199,8 @@ https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipi
 
 ## 7. Arayüz ("modern" görünüm) — ayrıntı: `/arayuz-tasarimi` skill'i
 
-- **Renkler** (`src/tema.js`, tek yerde): arka plan `#F1F5F9`, kart `#FFFFFF`, birincil `#2563EB`, koyu birincil `#1E3A8A`, vurgu `#0EA5E9`, metin `#0F172A`, ikincil metin `#64748B`, kenar `#E2E8F0`, tehlike `#DC2626`.
-- **Liste ekranı:** üstte koyu maviden açık maviye `expo-linear-gradient` hero; büyük başlık "Damla", alt başlık "Haftalık yağış tahmini"; hero içinde beyaz, yuvarlak (pill) arama kutusu + Ionicons arama simgesi. Altta sonuç kartları: beyaz, `borderRadius: 16`, ince kenarlık, solda `location-outline` simgesi, sağda `chevron-forward`.
+- **Renkler** (`src/tema.js`, tek yerde): arka plan `#DBEAFE` (canlı açık mavi, 12 Ara), kart `#FFFFFF`, birincil `#2563EB`, koyu birincil `#1E3A8A`, vurgu `#0EA5E9`, metin `#0F172A`, ikincil metin `#64748B`, kenar `#FFFFFF`, tehlike `#DC2626`; kart zemini `kartGradyan` = `#FFFFFF` → `#EFF6FF` (12 Ara, kullanıcı isteği: yumuşak, fadeli, biraz uzun kartlar).
+- **Liste ekranı:** üstte koyu maviden açık maviye `expo-linear-gradient` hero; büyük başlık "Damla", alt başlık "Haftalık yağış tahmini"; hero içinde beyaz, yuvarlak (pill) arama kutusu + Ionicons arama simgesi. Altta sonuç kartları: `LinearGradient` (`kartGradyan`, sol üst → sağ alt), `borderRadius: 24`, beyaz ince kenarlık, dikey iç boşluk 24, solda `location-outline` simgesi, sağda `chevron-forward`.
 - **Detay ekranı:** tek `FlatList` (iç içe ScrollView **yok**); `ListHeaderComponent` = gradyanlı şehir kartı (ad, `admin1 · country`, bugünün emojisi büyük, haftalık toplam yağış "Bu hafta 12,4 mm") + Kaydet düğmesi. Her gün satırı: gün adı ("Bugün", "Cmt"…) + tarih ("5 Ara"), emoji, `x,x mm`, olasılık için yatay çubuk (genişlik = %olasılık) ve "%60".
 - **Kaydedilenler:** büyük başlık, kart satırlar (şehir adı + alt satır), sağda kırmızı `trash-outline` düğmesi.
 - Dokunulabilir her şey `Pressable` + basılıyken hafif opaklık.
@@ -325,10 +325,12 @@ Bugünün tarihini her oturumda sistemden al (`Get-Date`) ve aşağıdaki tablod
 | 7 | 9 Ara Çar | `havaKodu.js`, `tarih.js`, `GunSatiri` tasarımı, haftalık toplam | "Hava kodu emojiye çevrildi, gün satırları tasarlandı" |
 | 8 | 10 Ara Per | `kaydedilenler.js` + Detay Kaydet/çıkar düğmesi | "Şehir kaydetme AsyncStorage ile kalıcı hale getirildi" |
 | 9 | 11 Ara Cum | Kaydedilenler ekranı + **ek kural 4 onay** (iki noktada) | "Kaydedilenlerden çıkarırken onay soruluyor" |
-| 10 | 12 Ara Cmt | `eas.json`, **APK build** (kuyruk uzun olabilir, erken yap), ekran görüntüleri, ekran kaydı | "APK yapılandırması ve ekran görüntüleri eklendi" |
-| 11 | 13 Ara Paz | README tamamlanır (APK + video bağlantısı), `expo-doctor`, `/odev-denetimi` | "README teslim bilgileriyle tamamlandı" |
-| 12 | 14 Ara Pzt | Son düzeltmeler, ZIP, **OBİS yükleme (tercihen öğlen)** | "Son kontroller yapıldı" |
-| — | 15 Ara Sal | **Tampon:** kaçırılan bir günün işi ya da son küçük düzeltme (23.59'dan önce) | — |
+| 10 | 12 Ara Cmt | **Kullanıcının söyleyeceği ilk ekleme** (tek konulu commit) | (eklemeye göre) |
+| 11 | 13 Ara Paz | Kullanıcının ikinci eklemesi + README'nin büyük kısmı (bağlantılar hariç) | (eklemeye göre) / "README teslim bilgileriyle dolduruldu" |
+| 12 | 14 Ara Pzt | `eas.json` + **APK build sabah** (kuyruk uzun olabilir), ekran görüntüleri, ekran kaydı, README'ye APK/video bağlantısı, `expo-doctor`, `/odev-denetimi`, ZIP, **OBİS yükleme** | "APK yapılandırması ve teslim bilgileri eklendi" |
+| — | 15 Ara Sal | **Tampon:** yalnızca küçük düzeltme (23.59'dan önce) | — |
+
+- **11 Ara'da sıra değişti (kullanıcı kararı):** kullanıcı commit'leri tamamlamak için eklemeler yapacak; APK, kodun son hâlini içersin diye **en sona (14 Ara)** alındı. **APK build'e kullanıcı "başla" deyince geçilir.** Ekran görüntüleri ve ekran kaydı da son hâlden alınır. 11 Ara sonunda farklı gün 8/10; 12–14 Ara'da commit atılırsa 11 olur.
 
 - **Commit günü sayımı:** 4 Ara zaten 1 gün sayıldı; Gün 2'nin commit'i aynı güne düşerse yeni gün kazandırmaz. 10 farklı gün için 5–15 Ara arasındaki 11 günün en az 9'unda commit gerekir → planı aksatmadan izlemek şart.
 - 15 Aralık sonrası: kod değişmez; **canlı görev provası** (16 Ara) ve kontrol (17 Ara).

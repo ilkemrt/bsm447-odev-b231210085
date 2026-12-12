@@ -10,7 +10,7 @@ Hedef: sade, ferah, yağmur temalı, modern bir görünüm — **açıklaması k
 ## Tasarım belirteçleri (`src/tema.js`)
 ```js
 export const renkler = {
-  arkaPlan: '#F1F5F9', kart: '#FFFFFF', kenar: '#E2E8F0',
+  arkaPlan: '#DBEAFE', kart: '#FFFFFF', kenar: '#FFFFFF',
   birincil: '#2563EB', birincilKoyu: '#1E3A8A', vurgu: '#0EA5E9', vurguAcik: '#E0F2FE',
   metin: '#0F172A', metinIkincil: '#64748B', beyaz: '#FFFFFF', tehlike: '#DC2626',
 };
@@ -18,6 +18,7 @@ export const bosluk = { xs: 4, s: 8, m: 12, l: 16, xl: 24 };
 export const yaricap = { s: 10, m: 16, l: 24, tam: 999 };
 export const yazi = { dev: 32, buyuk: 22, orta: 17, normal: 15, kucuk: 13 };
 export const gradyan = ['#1E3A8A', '#2563EB', '#0EA5E9'];
+export const kartGradyan = ['#FFFFFF', '#EFF6FF']; // kart zemini: beyaz → çok açık mavi (12 Ara)
 ```
 Tüm renkler buradan gelir; dosyalarda çıplak hex yazma (öğrenci canlı görevde rengi tek yerden bulsun diye, istisna: görev sırasında).
 
@@ -27,14 +28,14 @@ Tüm renkler buradan gelir; dosyalarda çıplak hex yazma (öğrenci canlı gör
 - **Hero:** `LinearGradient` (`gradyan`), alt köşeler `yaricap.l`, iç boşluk `bosluk.xl`. Başlık "Damla" (`yazi.dev`, kalın, beyaz), alt başlık "Haftalık yağış tahmini" (beyaz, %80 opak).
 - **Arama kutusu:** hero içinde beyaz pill (`yaricap.tam`), solda `search` Ionicons (`metinIkincil`), `placeholder="Şehir ara…"`, `autoCorrect={false}`. ✕ temizleme düğmesi **koyma** (canlı görev 9).
 - Arama boşken listede değil, hero altında ipucu: 🌧️ + "Yağış tahmini için bir şehir ara" (ikincil metin).
-- **Sonuç kartı (`SehirKarti`):** beyaz, `yaricap.m`, `borderWidth: 1` + `kenar`, **gölge yok**; solda `location-outline` (birincil), ortada başlık (`yazi.orta`, 600) + alt satır `admin1 · country` (`yazi.kucuk`, `metinIkincil`), sağda `chevron-forward`. Kartlar arası `marginBottom: bosluk.m`. `numberOfLines` **verme**.
+- **Sonuç kartı (`SehirKarti`):** `Pressable` (dışta, `marginBottom` + basılı opaklık) içinde `LinearGradient` (`kartGradyan`, start `{x:0,y:0}` → end `{x:1,y:1}`), `yaricap.l`, `borderWidth: 1` + `kenar`, `paddingVertical: bosluk.xl`, **gölge yok**; solda `location-outline` (birincil), ortada başlık (`yazi.orta`, 600) + alt satır `admin1 · country` (`yazi.kucuk`, `metinIkincil`), sağda `chevron-forward`. Kartlar arası `marginBottom: bosluk.m`. `numberOfLines` **verme**.
 
 ### Detay
 - Tek `FlatList`; `ListHeaderComponent` içinde:
   - **Şehir kartı:** `LinearGradient`, `yaricap.l`, şehir adı (beyaz, `yazi.buyuk`), `admin1 · country`, sağda bugünün emojisi (fontSize ~56), altında "Bu hafta toplam **12,4 mm**".
   - **Kaydet düğmesi:** tam genişlik, `birincil` zemin, beyaz yazı, `bookmark-outline` simgesi; metin `kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'`. **Renk iki durumda da aynı** (canlı görev 12).
   - Bölüm başlığı "7 Günlük Yağış".
-- **`GunSatiri`:** beyaz kart, yatay: sol sütun gün ("Bugün"/"Cmt", kalın) + tarih ("5 Ara", küçük gri); orta emoji (fontSize 28); sağ blok: `x,x mm` (kalın) ve altında olasılık çubuğu: dış `View` (yükseklik 6, `vurguAcik`, `yaricap.tam`), iç `View` genişliği `${olasilik ?? 0}%` (`vurgu`) + yanında "%60" ya da "–".
+- **`GunSatiri`:** `SehirKarti` ile aynı gradyanlı kart yapısı (`yaricap.l`, `paddingVertical: bosluk.xl`), yatay: sol sütun gün ("Bugün"/"Cmt", kalın) + tarih ("5 Ara", küçük gri); orta emoji (fontSize 28); sağ blok: `x,x mm` (kalın) ve altında olasılık çubuğu: dış `View` (yükseklik 6, `vurguAcik`, `yaricap.tam`), iç `View` genişliği `${olasilik ?? 0}%` (`vurgu`) + yanında "%60" ya da "–".
 
 ### Kaydedilenler
 - Üstte sade büyük başlık "Kaydedilenler" (hero yok ya da ince gradyan şerit — Liste ile tutarlı ol).

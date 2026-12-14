@@ -31,6 +31,12 @@
       ],
       "expo-font",
       "expo-status-bar"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b77b3c40-82cf-40eb-b9e0-238f9cfd3082"
+      }
+    },
+    "owner": "ilkemrt"
   }
 }

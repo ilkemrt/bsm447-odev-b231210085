@@ -1,5 +1,5 @@
 // Detay ekranındaki bir günün satırı: solda gün adı ve tarih, ortada hava emojisi,
-// sağda yağış miktarı (mm) ve yağış olasılığını gösteren yatay çubuk.
+// sağda yağış miktarı (mm) ve şemsiyeli yağış olasılığı (yüzde + yatay çubuk).
 // Satıra dokununca onPress çalışır (Detay, o günün saatlik ekranını açar).
 // Satırın zemini yarı saydam koyu lacivert, çizgi yok (SehirKarti gibi).
 
@@ -32,12 +32,14 @@ export default function GunSatiri({ gun, onPress }) {
         </Text>
 
         <View style={stiller.cubukSatiri}>
+          {/* Şemsiye: yüzdenin "yağış olasılığı" olduğunu anlatır. */}
+          <Ionicons name="umbrella-outline" size={13} color={renkler.vurgu} />
+          <Text style={stiller.yuzde}>{olasilik === null ? '–' : `%${olasilik}`}</Text>
           {/* Çubuk: dıştaki açık renkli kutunun içinde, genişliği olasılık kadar olan koyu kutu. */}
           <View style={stiller.cubukDis}>
             {/* Genişlik veriye göre değiştiği için inline (dinamik) stil: %60 → width: '60%' */}
             <View style={[stiller.cubukIc, { width: `${olasilik ?? 0}%` }]} />
           </View>
-          <Text style={stiller.yuzde}>{olasilik === null ? '–' : `%${olasilik}`}</Text>
         </View>
       </View>
 
@@ -107,8 +109,8 @@ const stiller = StyleSheet.create({
     marginLeft: bosluk.s,
   },
   yuzde: {
-    width: 40, // "%100" sığsın, çubuklar aynı uzunlukta kalsın
-    textAlign: 'right',
+    width: 38, // "%100" sığsın, çubuklar aynı yerden başlasın
+    marginLeft: 3,
     fontSize: yazi.kucuk,
     color: renkler.metinIkincil,
   },

@@ -1,6 +1,7 @@
 // Saatlik yağış ekranı (Stack ile Detay'ın üstünde açılır, başlığı "Saatlik Yağış").
 // Detay'da dokunulan günü ve şehri route.params ile alır; o günün 24 saatini çekip
-// her saati FlatList'te bir satır olarak gösterir: saat, emoji, mm, hava durumu, olasılık çubuğu ve sıcaklık.
+// her saati FlatList'te bir satır olarak gösterir: solda saat, emoji ve sıcaklık; sağda mm, hava durumu
+// ve şemsiyeli yağış olasılığı (yüzde + çubuk).
 
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
@@ -71,7 +72,7 @@ export default function SaatlikEkrani({ route }) {
               <View style={stiller.hap}>
                 <Ionicons name="thermometer-outline" size={16} color={renkler.vurgu} />
                 <Text style={stiller.hapYazi}>
-                  Y:{Math.round(enYuksek)}°  D:{Math.round(enDusuk)}°
+                  En yüksek {Math.round(enYuksek)}°  ·  En düşük {Math.round(enDusuk)}°
                 </Text>
               </View>
             )}
@@ -81,23 +82,25 @@ export default function SaatlikEkrani({ route }) {
           <View style={stiller.satir}>
             <Text style={stiller.saat}>{item.saat}</Text>
             <Text style={stiller.emoji}>{havaEmojisi(item.havaKodu)}</Text>
-            {/* Sağ blok (gün satırındaki gibi): üstte mm · durum, altta olasılık çubuğu. */}
+            {/* Sıcaklık emojinin hemen yanında: "hava nasıl" bilgisi bir arada okunur. */}
+            <Text style={stiller.sicaklik}>{Math.round(item.sicaklik)}°</Text>
+            {/* Sağ blok (gün satırındaki gibi): üstte mm · durum, altta şemsiye + yüzde + çubuk. */}
             <View style={stiller.sagBlok}>
               <Text style={stiller.mm}>
                 {item.yagisMm.toFixed(1).replace('.', ',')} mm
                 <Text style={stiller.durum}>  ·  {havaDurumu(item.havaKodu)}</Text>
               </Text>
               <View style={stiller.cubukSatiri}>
-                <View style={stiller.cubukDis}>
-                  <View style={[stiller.cubukIc, { width: `${item.yagisOlasiligi ?? 0}%` }]} />
-                </View>
+                {/* Şemsiye: yüzdenin "yağış olasılığı" olduğunu anlatır. */}
+                <Ionicons name="umbrella-outline" size={13} color={renkler.vurgu} />
                 <Text style={stiller.yuzde}>
                   {item.yagisOlasiligi === null ? '–' : `%${item.yagisOlasiligi}`}
                 </Text>
+                <View style={stiller.cubukDis}>
+                  <View style={[stiller.cubukIc, { width: `${item.yagisOlasiligi ?? 0}%` }]} />
+                </View>
               </View>
             </View>
-            {/* En sağda o saatin sıcaklığı, tam sayıya yuvarlanmış. */}
-            <Text style={stiller.sicaklik}>{Math.round(item.sicaklik)}°</Text>
           </View>
         )}
       />
@@ -149,8 +152,8 @@ const stiller = StyleSheet.create({
     marginLeft: bosluk.xs,
   },
   sicaklik: {
-    width: 44,
-    textAlign: 'right',
+    width: 40, // sabit genişlik: sağ bloklar alt alta aynı hizada başlasın
+    marginLeft: bosluk.xs,
     fontSize: yazi.orta,
     fontWeight: '600',
     color: renkler.metin,
@@ -172,7 +175,6 @@ const stiller = StyleSheet.create({
   },
   emoji: {
     fontSize: 22,
-    marginRight: bosluk.m,
   },
   sagBlok: {
     flex: 1, // kalan genişliğin hepsi
@@ -202,8 +204,8 @@ const stiller = StyleSheet.create({
     backgroundColor: renkler.vurgu,
   },
   yuzde: {
-    width: 40,
-    textAlign: 'right',
+    width: 38, // "%100" sığsın, çubuklar aynı yerden başlasın
+    marginLeft: 3,
     fontSize: yazi.kucuk,
     color: renkler.metinIkincil,
   },

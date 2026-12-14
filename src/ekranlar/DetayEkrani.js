@@ -130,7 +130,7 @@ export default function DetayEkrani({ route, navigation }) {
                 <View style={stiller.hap}>
                   <Ionicons name="thermometer-outline" size={16} color={renkler.vurgu} />
                   <Text style={stiller.hapYazi}>
-                    {Math.round(sicaklik.simdi)}°   Y:{Math.round(sicaklik.enYuksek)}°  D:
+                    Şu an {Math.round(sicaklik.simdi)}°  ·  En yüksek {Math.round(sicaklik.enYuksek)}°  ·  En düşük{' '}
                     {Math.round(sicaklik.enDusuk)}°
                   </Text>
                 </View>

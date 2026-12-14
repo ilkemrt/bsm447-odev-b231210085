@@ -10,16 +10,15 @@ Hedef: **gece gökyüzü** temalı (14 Ara, kullanıcı isteği: telefonların h
 ## Tasarım belirteçleri (`src/tema.js`)
 ```js
 export const renkler = {
-  arkaPlan: '#16213F', kart: 'rgba(255,255,255,0.08)', kenar: 'rgba(255,255,255,0.12)',
+  arkaPlan: '#0F2D6B', kenar: 'rgba(255,255,255,0.12)',
   aramaZemin: 'rgba(255,255,255,0.14)', birincil: '#2563EB', vurgu: '#38BDF8',
   vurguAcik: 'rgba(255,255,255,0.15)', metin: '#FFFFFF', metinIkincil: '#A5B1CF',
   beyaz: '#FFFFFF', tehlike: '#F87171',
 };
 export const bosluk = { xs: 4, s: 8, m: 12, l: 16, xl: 24 };
-export const yaricap = { s: 10, m: 16, l: 24, tam: 999 };
+export const yaricap = { s: 8, m: 10, l: 12, tam: 999 }; // köşeli ama hafif yuvarlak (14 Ara)
 export const yazi = { dev: 32, buyuk: 22, orta: 17, normal: 15, kucuk: 13 };
-export const gokyuzu = ['#0B1026', '#1B2A4E', '#2E4372']; // ekran zemini, yukarıdan aşağı
-export const kartGradyan = ['rgba(255,255,255,0.14)', 'rgba(255,255,255,0.05)']; // kart zemini (fade)
+export const gokyuzu = ['#061538', '#0F2D6B', '#1C4A94']; // ekran zemini: koyu mavi gökyüzü, yukarıdan aşağı
 ```
 Tüm renkler buradan gelir; dosyalarda çıplak hex yazma (öğrenci canlı görevde rengi tek yerden bulsun diye, istisna: görev sırasında).
 
@@ -30,17 +29,17 @@ Her ekranın kökü `<LinearGradient colors={gokyuzu} style={{ flex: 1 }}>`; iç
 - Başlık alanı hero kartı **değil**, doğrudan gökyüzü üstünde: üst boşluk `useSafeAreaInsets().top + bosluk.xl`. Başlık "Damla" (36, kalın, `metin`), alt başlık "Haftalık yağış tahmini" (`metinIkincil`).
 - **Arama kutusu:** yarı saydam (`aramaZemin`), `yaricap.s`, yükseklik 44, solda `search` Ionicons (`metinIkincil`), `placeholder="Şehir ara…"`, `autoCorrect={false}`. ✕ temizleme düğmesi **koyma** (canlı görev 9).
 - Arama boşken ipucu: 🌧️ + "Yağış tahmini için bir şehir ara" (ikincil metin).
-- **Sonuç kartı (`SehirKarti`):** `Pressable` (dışta, `marginBottom` + basılı opaklık) içinde `LinearGradient` (`kartGradyan`, start `{x:0,y:0}` → end `{x:1,y:1}`), `yaricap.l`, `borderWidth: 1` + `kenar`, `paddingVertical: bosluk.xl`, **gölge yok**; solda `location-outline` (`vurgu`), ortada başlık (`yazi.orta`, 600) + alt satır `admin1 · country` (`yazi.kucuk`, `metinIkincil`), sağda `chevron-forward`. Kartlar arası `marginBottom: bosluk.m`. `numberOfLines` **verme**.
+- **Sonuç kartı (`SehirKarti`):** tek `Pressable` (basılı opaklık), **şeffaf** (backgroundColor yok), `yaricap.l`, `borderWidth: 1` + `kenar`, `paddingVertical: bosluk.xl`, **gölge yok**; solda `location-outline` (`vurgu`), ortada başlık (`yazi.orta`, 600) + alt satır `admin1 · country` (`yazi.kucuk`, `metinIkincil`), sağda `chevron-forward`. Kartlar arası `marginBottom: bosluk.m`. `numberOfLines` **verme**.
 
 ### Detay
 - Tek `FlatList`; `ListHeaderComponent` içinde:
-  - **Ortalanmış şehir bilgisi (kart yok):** şehir adı (34, ince), `admin1 · country` (`metinIkincil`), bugünün emojisi (48), bugünün yağışı **büyük ve ince** (`fontSize: 64`, `fontWeight: '200'`, yanında küçük " mm"), "Bugün · olasılık %70", "Bu hafta toplam 12,4 mm". Sıcaklık **yok** (varyant b).
+  - **Ortalanmış şehir bilgisi (kart yok):** şehir adı (34, ince), `admin1 · country` (`metinIkincil`), bugünün emojisi (48), bugünün yağışı **büyük ve ince** (`fontSize: 64`, `fontWeight: '200'`, yanında küçük " mm"), altında `havaDurumu` ("Hafif yağmur"), "Bugün · olasılık %70", "Bu hafta toplam 12,4 mm". Sıcaklık **yok** (varyant b).
   - **Kaydet düğmesi:** tam genişlik, `birincil` zemin, beyaz yazı, `bookmark-outline` simgesi; metin `kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'`. **Renk iki durumda da aynı** (canlı görev 12).
   - Bölüm başlığı: `calendar-outline` + "7 GÜNLÜK YAĞIŞ" (küçük, büyük harf, `metinIkincil`).
-- **`GunSatiri`:** `SehirKarti` ile aynı gradyanlı kart yapısı (`yaricap.l`, `paddingVertical: bosluk.xl`), yatay: sol sütun gün ("Bugün"/"Cmt", kalın) + tarih ("5 Ara", küçük gri); orta emoji (fontSize 28); sağ blok: `x,x mm` (kalın) ve altında olasılık çubuğu: dış `View` (yükseklik 6, `vurguAcik`, `yaricap.tam`), iç `View` genişliği `${olasilik ?? 0}%` (`vurgu`) + yanında "%60" ya da "–".
+- **`GunSatiri`:** `SehirKarti` ile aynı şeffaf kart yapısı (tek `Pressable`, zemin yok, `kenar`) (`yaricap.l`, `paddingVertical: bosluk.xl`), yatay: sol sütun gün ("Bugün"/"Cmt", kalın) + tarih ("5 Ara", küçük gri); orta emoji (fontSize 28); sağ blok: `x,x mm` (kalın) + iç içe `Text` ile `  ·  Hafif yağmur` (`havaDurumu`, küçük, `metinIkincil`) ve altında olasılık çubuğu: dış `View` (yükseklik 6, `vurguAcik`, `yaricap.tam`), iç `View` genişliği `${olasilik ?? 0}%` (`vurgu`) + yanında "%60" ya da "–".
 
 ### Saatlik
-- Detay gibi ortalanmış başlık (şehir adı, "Bugün · 14 Ara", "Gün boyu toplam X mm"); satırlar düz yarı saydam kart (`kart` + `kenar`).
+- Detay gibi ortalanmış başlık (şehir adı, "Bugün · 14 Ara", "Gün boyu toplam X mm"); satırlar şeffaf kart (zemin yok, yalnızca `kenar`): saat, emoji, sağ blokta `x,x mm · durum` ve altında olasılık çubuğu + yüzde.
 
 ### Kaydedilenler
 - Gökyüzü üstünde büyük başlık "Kaydedilenler" (36, kalın; şerit/kart yok).

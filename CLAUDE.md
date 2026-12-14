@@ -139,6 +139,7 @@ https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipi
    | Emoji | ☀️ | ⛅ | 🌫️ | 🌧️ | ❄️ | ⛈️ |
    - **Belgede olmayan kodlar** da API'den gelir: 80–82 (sağanak) → 🌧️, 85–86 (kar sağanağı) → ❄️, diğerleri → ❔. Bu eklemeyi kodda yorumla belirt ("belgede yok, API'de var").
    - Fonksiyon `src/yardimcilar/havaKodu.js` içinde, `if` zinciriyle (switch/obje haritası değil — en kolay açıklanan hâli).
+   - **Kullanıcı isteğiyle (14 Ara):** aynı dosyada `havaDurumu(kod)` → Türkçe açıklama ("Hafif yağmur", "Sağanak", "Kapalı"…), Open-Meteo belgesindeki WMO tablosunun 29 kodundan birebir çeviri (97 dahil), bilinmeyende "Bilinmiyor". Detay üstünde, gün satırlarında ve saatlik satırlarda `mm · durum` olarak gösterilir. Yeni API alanı değil, `weather_code`'dan türetilir.
 3. **İki farklı API adresi** kullanılır: liste için geocoding, detay için forecast (belgedeki "Dikkat" notu).
 
 ### 4.5 Ek kural 4 · Silerken onay
@@ -199,8 +200,8 @@ https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipi
 
 ## 7. Arayüz ("modern" görünüm) — ayrıntı: `/arayuz-tasarimi` skill'i
 
-- **Tema: "gece gökyüzü"** (14 Ara, kullanıcı isteği — telefonların hava durumu uygulamalarındaki koyu gece havası; birebir kopya değil). Her ekranın zemini `LinearGradient` `gokyuzu` = `#0B1026` → `#1B2A4E` → `#2E4372`; kartlar yarı saydam beyaz (`kartGradyan` = %14 → %5 beyaz, kenar %12 beyaz); yazılar beyaz, ikincil yazı `#A5B1CF`; vurgu `#38BDF8`, birincil (Kaydet) `#2563EB`, tehlike `#F87171`. Sekme çubuğu `gokyuzu[2]`, Stack başlıkları `gokyuzu[0]`. Ayrıntı: `src/tema.js` ve `/arayuz-tasarimi`.
-- **Liste ekranı:** gökyüzü üstünde büyük başlık "Damla", alt başlık "Haftalık yağış tahmini"; yarı saydam arama kutusu + Ionicons arama simgesi. Altta sonuç kartları: `LinearGradient` (`kartGradyan`, sol üst → sağ alt), `borderRadius: 24`, ince yarı saydam kenarlık, dikey iç boşluk 24, solda `location-outline` simgesi, sağda `chevron-forward`.
+- **Tema: "gece gökyüzü"** (14 Ara, kullanıcı isteği — telefonların hava durumu uygulamalarındaki koyu gece havası; birebir kopya değil). Her ekranın zemini `LinearGradient` `gokyuzu` = `#061538` → `#0F2D6B` → `#1C4A94` (koyu mavi gökyüzü); **tüm kartlar şeffaf** (şehir kartı, gün satırı, saatlik satır: zemin yok, yalnızca %12 beyaz kenar); köşeler `yaricap` = s 8 / m 10 / l 12 (köşeli ama hafif yuvarlak); yazılar beyaz, ikincil yazı `#A5B1CF`; vurgu `#38BDF8`, birincil (Kaydet) `#2563EB`, tehlike `#F87171`. Sekme çubuğu `gokyuzu[2]`, Stack başlıkları `gokyuzu[0]`. Ayrıntı: `src/tema.js` ve `/arayuz-tasarimi`.
+- **Liste ekranı:** gökyüzü üstünde büyük başlık "Damla", alt başlık "Haftalık yağış tahmini"; yarı saydam arama kutusu + Ionicons arama simgesi. Altta sonuç kartları: **şeffaf** (zemin rengi yok), `borderRadius: 12` (köşeli ama hafif yuvarlak, 14 Ara), ince yarı saydam kenarlık, dikey iç boşluk 24, solda `location-outline` simgesi, sağda `chevron-forward`.
 - **Detay ekranı:** tek `FlatList` (iç içe ScrollView **yok**); `ListHeaderComponent` = ortalanmış şehir bilgisi (ad, `admin1 · country`, bugünün emojisi, bugünün yağışı büyük ince rakamla "1,0 mm", "Bugün · olasılık %70", "Bu hafta toplam 12,4 mm") + Kaydet düğmesi + "7 GÜNLÜK YAĞIŞ" başlığı. Her gün satırı: gün adı ("Bugün", "Cmt"…) + tarih ("5 Ara"), emoji, `x,x mm`, olasılık için yatay çubuk (genişlik = %olasılık) ve "%60".
 - **Kaydedilenler:** büyük başlık, kart satırlar (şehir adı + alt satır), sağda kırmızı `trash-outline` düğmesi.
 - Dokunulabilir her şey `Pressable` + basılıyken hafif opaklık.

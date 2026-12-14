@@ -8,7 +8,7 @@ export const renkler = {
   arkaPlan: '#0F2D6B', // düz zemin rengi (gökyüzünün orta tonu)
   gomulu: 'rgba(2,8,30,0.30)', // kart zemini: %30 koyu lacivert → kart gökyüzüne gömülü (içe çökmüş) görünür
   aramaZemin: 'rgba(255,255,255,0.14)', // arama kutusunun zemini
-  birincil: '#2563EB', // ana mavi (Kaydet düğmesi)
+  dugmeZemin: 'rgba(56,189,248,0.22)', // Kaydet düğmesinin zemini: yarı saydam açık mavi
   vurgu: '#38BDF8', // açık mavi vurgu (olasılık çubuğu, konum simgesi)
   vurguAcik: 'rgba(255,255,255,0.15)', // olasılık çubuğunun boş kısmı
   metin: '#FFFFFF', // ana yazı rengi (koyu zeminde beyaz)

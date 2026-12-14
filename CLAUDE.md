@@ -68,7 +68,7 @@ eas build -p android --profile preview   # APK (bulutta)
 | **Liste** (sekme: "Şehirler") | Arama kutusuna yazılan şehri **geocoding API**'de arar, sonuçları listeler. Satıra dokununca Detay açılır. | `fetch` + `useEffect`, `FlatList`, `TextInput` |
 | **Detay** (Stack) | Seçilen şehrin `latitude`/`longitude` değeriyle **forecast** isteği; **7 günlük yağış tablosu**. **"Kaydet" / "Kaydedilenlerden çıkar"** düğmesi burada. | React Navigation Stack, `route.params` |
 | **Kaydedilenler** (sekme) | Kaydedilen şehirler; uygulama kapatılıp açılınca **yerinde durur**. Satırdaki çöp kutusu düğmesi kaydı çıkarır (**onaylı**). Satıra dokununca Detay açılır. | **AsyncStorage** |
-| **Saatlik** (Stack, Detay'ın üstünde) | **Kullanıcı isteğiyle eklendi (11 Ara, belgede yok):** Detay'da bir güne dokununca o günün **24 saatlik yağışı** (saat, emoji, mm, olasılık çubuğu). Ayrı bir istekle çekilir (§4.2a). | `route.params` (`{ sehir, tarih }`) |
+| **Saatlik** (Stack, Detay'ın üstünde) | **Kullanıcı isteğiyle eklendi (11 Ara, belgede yok):** Detay'da bir güne dokununca o günün **24 saatlik yağışı** (saat, emoji, mm, olasılık çubuğu) ve o saatin sıcaklığı; üstte günün Y/D sıcaklık hapı. Ayrı bir istekle çekilir (§4.2a). | `route.params` (`{ sehir, tarih }`) |
 
 ### 3.2 Navigasyon düzeni (belgeden: "Liste ve Kaydedilenler alt sekmelerde; Detay, Stack ile bunların üstünde açılır")
 
@@ -112,17 +112,17 @@ https://api.open-meteo.com/v1/forecast?latitude={enlem}&longitude={boylam}&timez
 
 ### 4.2a Saatlik yağış (kullanıcı isteği, belgede yok)
 ```
-https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipitation,precipitation_probability,weather_code&latitude={enlem}&longitude={boylam}&start_date={tarih}&end_date={tarih}
+https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipitation,precipitation_probability,weather_code,temperature_2m&latitude={enlem}&longitude={boylam}&start_date={tarih}&end_date={tarih}
 ```
 - **Ayrı bir adres (`SAATLIK_URL`)**: 7 günlük tablonun varyant b adresi (§4.2) **değişmedi**. Yalnızca seçilen günün 24 saati istenir.
 - Cevap paralel diziler: `hourly.time[]` ("2026-12-12T14:00"), `hourly.precipitation[]`, `hourly.precipitation_probability[]` (null olabilir), `hourly.weather_code[]` → `saatleriBirlestir` ile `{ saat, yagisMm, yagisOlasiligi, havaKodu }`. `keyExtractor`: `item.saat`.
-- Yalnız yağış alanları (sıcaklık vb. yine **yok**).
+- Yağış alanları + **`temperature_2m`** (14 Ara, kullanıcı isteği; §4.2b kararıyla aynı): her satırın sağında saatin sıcaklığı, başlıkta 24 saatten `Math.max`/`Math.min` ile hesaplanan "Y:6°  D:1°" hapı. Birleştirilen nesneye `sicaklik` alanı eklendi.
 
 ### 4.2b Sıcaklık (kullanıcı kararı, 14 Ara — belgede yok, varyant a alanı)
 ```
 https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&latitude={enlem}&longitude={boylam}
 ```
-- **Ayrı adres (`SICAKLIK_URL`)**, `sicaklikGetir` → `{ simdi, enYuksek, enDusuk }` (°C). Yalnızca Detay'ın üstünde küçük hapta, `Math.round` ile ("7°  Y:8°  D:1°"). Gün/saat satırlarında sıcaklık **yok**; büyük rakam yağış olarak kalır.
+- **Ayrı adres (`SICAKLIK_URL`)**, `sicaklikGetir` → `{ simdi, enYuksek, enDusuk }` (°C). Yalnızca Detay'ın üstünde küçük hapta, `Math.round` ile ("7°  Y:8°  D:1°"). 7 günlük satırlarda sıcaklık **yok** (saatlik ekranda var, §4.2a); büyük rakam yağış olarak kalır.
 - Detay'da ayrı `try` içinde çekilir: başarısız olursa yağış yine görünür, hap çıkmaz.
 - Kontrolde sorulursa: "kullanıcı isteğiyle eklenen ek bilgi; varyant b'nin istediği her şey aynen duruyor, varyant adresi değişmedi."
 

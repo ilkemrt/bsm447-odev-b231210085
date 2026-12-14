@@ -39,7 +39,7 @@ Her ekranın kökü `<LinearGradient colors={gokyuzu} style={{ flex: 1 }}>`; iç
 - **`GunSatiri`:** `SehirKarti` ile aynı gömülü kart yapısı (tek `Pressable`, `gomulu` zemin, çizgi yok) (`yaricap.l`, `paddingVertical: bosluk.xl`), yatay: sol sütun gün ("Bugün"/"Cmt", kalın) + tarih ("5 Ara", küçük gri); orta emoji (fontSize 28); sağ blok: `x,x mm` (kalın) + iç içe `Text` ile `  ·  Hafif yağmur` (`havaDurumu`, küçük, `metinIkincil`) ve altında olasılık çubuğu: dış `View` (yükseklik 6, `vurguAcik`, `yaricap.tam`), iç `View` genişliği `${olasilik ?? 0}%` (`vurgu`) + yanında "%60" ya da "–".
 
 ### Saatlik
-- Detay gibi ortalanmış başlık (şehir adı, "Bugün · 14 Ara", "Gün boyu toplam X mm"); satırlar gömülü kart (`gomulu` zemin, çizgi yok): saat, emoji, sağ blokta `x,x mm · durum` ve altında olasılık çubuğu + yüzde.
+- Detay gibi ortalanmış başlık (şehir adı, "Bugün · 14 Ara", "Gün boyu toplam X mm", gömülü sıcaklık hapı "Y:6°  D:1°"); her satırın en sağında saatin sıcaklığı ("5°", `yazi.orta`, 600); satırlar gömülü kart (`gomulu` zemin, çizgi yok): saat, emoji, sağ blokta `x,x mm · durum` ve altında olasılık çubuğu + yüzde.
 
 ### Kaydedilenler
 - Gökyüzü üstünde büyük başlık "Kaydedilenler" (36, kalın; şerit/kart yok).

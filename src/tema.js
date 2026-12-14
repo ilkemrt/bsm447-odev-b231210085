@@ -1,12 +1,11 @@
 // Uygulamanın tüm renkleri, boşlukları, köşe yarıçapları ve yazı boyutları burada.
 // Bir rengi değiştirmek istersen yalnızca bu dosyaya bakman yeter.
 // Diğer dosyalar bunları import edip kullanır (C++'taki ortak bir header'daki sabitler gibi).
-// Tema: "gece gökyüzü" — koyu lacivert zemin, yarı saydam kartlar, beyaz yazılar (14 Ara).
+// Tema: "gece gökyüzü" — koyu mavi zemin, şeffaf kartlar (yalnızca ince kenarlık), beyaz yazılar (14 Ara).
 
 // export const: bu sabiti başka dosyalara açıyoruz; { renkler } diye import edilir.
 export const renkler = {
-  arkaPlan: '#16213F', // düz zemin rengi (sekme çubuğu, başlık çubuğu)
-  kart: 'rgba(255,255,255,0.08)', // kart zemini: %8 beyaz → arkadaki gökyüzü hafifçe görünür
+  arkaPlan: '#0F2D6B', // düz zemin rengi (gökyüzünün orta tonu)
   kenar: 'rgba(255,255,255,0.12)', // kartların ince, yarı saydam kenarlığı
   aramaZemin: 'rgba(255,255,255,0.14)', // arama kutusunun zemini
   birincil: '#2563EB', // ana mavi (Kaydet düğmesi)
@@ -21,14 +20,13 @@ export const renkler = {
 // Boşluklar (piksel): kenar boşluğu, iç boşluk vb.
 export const bosluk = { xs: 4, s: 8, m: 12, l: 16, xl: 24 };
 
-// Köşe yuvarlaklıkları. "tam" çok büyük olduğu için kenarları tamamen yuvarlar (hap şekli).
-export const yaricap = { s: 10, m: 16, l: 24, tam: 999 };
+// Köşe yuvarlaklıkları: kartlar köşeli ama sert değil (hafif yuvarlak).
+// l: şehir kartı ve gün satırı, m: Kaydet düğmesi ve saatlik satırlar, s: arama kutusu.
+// "tam" çok büyük olduğu için kenarları tamamen yuvarlar (hap şekli: olasılık çubukları).
+export const yaricap = { s: 8, m: 10, l: 12, tam: 999 };
 
 // Yazı boyutları.
 export const yazi = { dev: 32, buyuk: 22, orta: 17, normal: 15, kucuk: 13 };
 
-// Ekranların zemini: yukarıdan aşağıya gece gökyüzü (koyu lacivertten biraz açık maviye).
-export const gokyuzu = ['#0B1026', '#1B2A4E', '#2E4372'];
-
-// Şehir kartı ve gün satırının zemini: üstte biraz daha açık, altta daha saydam (fade).
-export const kartGradyan = ['rgba(255,255,255,0.14)', 'rgba(255,255,255,0.05)'];
+// Ekranların zemini: yukarıdan aşağıya koyu mavi gökyüzü (çok koyu maviden daha açık maviye).
+export const gokyuzu = ['#061538', '#0F2D6B', '#1C4A94'];

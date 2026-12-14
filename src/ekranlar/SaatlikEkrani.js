@@ -112,7 +112,7 @@ const stiller = StyleSheet.create({
   satir: {
     flexDirection: 'row', // saat, emoji, mm, çubuk ve yüzde yan yana
     alignItems: 'center',
-    backgroundColor: renkler.kart,
+    // backgroundColor yok → şeffaf, yalnızca ince kenarlık
     borderRadius: yaricap.m,
     borderWidth: 1,
     borderColor: renkler.kenar,

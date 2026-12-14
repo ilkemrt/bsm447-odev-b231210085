@@ -1,7 +1,7 @@
 // Detay ekranındaki bir günün satırı: solda gün adı ve tarih, ortada hava emojisi,
 // sağda yağış miktarı (mm) ve yağış olasılığını gösteren yatay çubuk.
 // Satıra dokununca onPress çalışır (Detay, o günün saatlik ekranını açar).
-// Satır şeffaf: zemin rengi yok, yalnızca ince kenarlık (SehirKarti gibi).
+// Satırın zemini yarı saydam koyu lacivert, çizgi yok (SehirKarti gibi).
 
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -51,11 +51,9 @@ const stiller = StyleSheet.create({
   kart: {
     flexDirection: 'row', // üç bölüm yan yana
     alignItems: 'center',
-    // backgroundColor yok → şeffaf, arkadaki gökyüzü görünür
     marginBottom: bosluk.s, // satırlar arası boşluk
     borderRadius: yaricap.l, // köşeli ama hafif yuvarlak
-    borderWidth: 1,
-    borderColor: renkler.kenar,
+    backgroundColor: renkler.gomulu, // yarı saydam koyu zemin: çizgi yok, kart içe gömülü durur
     paddingVertical: bosluk.xl, // üst-alt boşluk: satır biraz daha uzun
     paddingHorizontal: bosluk.l,
   },

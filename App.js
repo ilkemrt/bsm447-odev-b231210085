@@ -28,7 +28,8 @@ function Sekmeler() {
         tabBarActiveTintColor: renkler.beyaz, // seçili sekmenin rengi
         tabBarInactiveTintColor: renkler.metinIkincil, // diğer sekmelerin rengi
         // Sekme çubuğu gökyüzünün en alt rengiyle aynı → ekranla bütün görünür.
-        tabBarStyle: { backgroundColor: gokyuzu[2], borderTopColor: renkler.kenar },
+        // borderTopWidth: 0 → sekme çubuğunun üstündeki ince çizgi olmasın.
+        tabBarStyle: { backgroundColor: gokyuzu[2], borderTopWidth: 0 },
       }}
     >
       <Sekme.Screen

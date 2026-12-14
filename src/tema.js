@@ -1,12 +1,12 @@
 // Uygulamanın tüm renkleri, boşlukları, köşe yarıçapları ve yazı boyutları burada.
 // Bir rengi değiştirmek istersen yalnızca bu dosyaya bakman yeter.
 // Diğer dosyalar bunları import edip kullanır (C++'taki ortak bir header'daki sabitler gibi).
-// Tema: "gece gökyüzü" — koyu mavi zemin, şeffaf kartlar (yalnızca ince kenarlık), beyaz yazılar (14 Ara).
+// Tema: "gece gökyüzü" — koyu mavi zemin, gökyüzüne gömülü yarı saydam kartlar (çizgisiz), beyaz yazılar (14 Ara).
 
 // export const: bu sabiti başka dosyalara açıyoruz; { renkler } diye import edilir.
 export const renkler = {
   arkaPlan: '#0F2D6B', // düz zemin rengi (gökyüzünün orta tonu)
-  kenar: 'rgba(255,255,255,0.12)', // kartların ince, yarı saydam kenarlığı
+  gomulu: 'rgba(2,8,30,0.30)', // kart zemini: %30 koyu lacivert → kart gökyüzüne gömülü (içe çökmüş) görünür
   aramaZemin: 'rgba(255,255,255,0.14)', // arama kutusunun zemini
   birincil: '#2563EB', // ana mavi (Kaydet düğmesi)
   vurgu: '#38BDF8', // açık mavi vurgu (olasılık çubuğu, konum simgesi)

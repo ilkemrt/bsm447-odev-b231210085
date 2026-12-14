@@ -107,7 +107,7 @@ https://api.open-meteo.com/v1/forecast?latitude={enlem}&longitude={boylam}&timez
 ```
 - `{enlem}`/`{boylam}` = `route.params.sehir.latitude` / `.longitude`.
 - Cevap: `daily.time[]`, `daily.precipitation_sum[]` (mm), `daily.precipitation_probability_max[]` (%), `daily.weather_code[]`; birimler `daily_units` içinde. Varsayılan 7 gün.
-- Yalnızca **varyant b alanlarını** göster (sıcaklık, rüzgâr, UV **yok** — onlar a/c/d varyantları).
+- Tabloda yalnızca **varyant b alanları** (rüzgâr, UV **yok** — onlar c/d varyantları). **İstisna — sıcaklık (14 Ara, kullanıcı kararı):** varyant a alanı olduğu ve "varyant dışı" sayılma riski kullanıcıya söylendi; kullanıcı "küçük detay, ekleyelim" dedi. Bu adres **değişmedi**; sıcaklık ayrı adresle gelir (§4.2b).
 - `precipitation_probability_max` bazı günlerde `null` olabilir → "–" yaz.
 
 ### 4.2a Saatlik yağış (kullanıcı isteği, belgede yok)
@@ -118,8 +118,16 @@ https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipi
 - Cevap paralel diziler: `hourly.time[]` ("2026-12-12T14:00"), `hourly.precipitation[]`, `hourly.precipitation_probability[]` (null olabilir), `hourly.weather_code[]` → `saatleriBirlestir` ile `{ saat, yagisMm, yagisOlasiligi, havaKodu }`. `keyExtractor`: `item.saat`.
 - Yalnız yağış alanları (sıcaklık vb. yine **yok**).
 
+### 4.2b Sıcaklık (kullanıcı kararı, 14 Ara — belgede yok, varyant a alanı)
+```
+https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1&latitude={enlem}&longitude={boylam}
+```
+- **Ayrı adres (`SICAKLIK_URL`)**, `sicaklikGetir` → `{ simdi, enYuksek, enDusuk }` (°C). Yalnızca Detay'ın üstünde küçük hapta, `Math.round` ile ("7°  Y:8°  D:1°"). Gün/saat satırlarında sıcaklık **yok**; büyük rakam yağış olarak kalır.
+- Detay'da ayrı `try` içinde çekilir: başarısız olursa yağış yine görünür, hap çıkmaz.
+- Kontrolde sorulursa: "kullanıcı isteğiyle eklenen ek bilgi; varyant b'nin istediği her şey aynen duruyor, varyant adresi değişmedi."
+
 ### 4.3 URL'ler tek yerde
-- Üç adres de (`GEOCODING_URL`, `FORECAST_URL`, `SAATLIK_URL`) `src/api/openMeteo.js` içinde, **tüm parametreler okunur şekilde** (template string) dursun. Canlı görev 19 ("parametreyi hocanın söylediği değerle değiştir": `count`, `language`, `forecast_days`, `timezone`…) bu dosyada 10 saniyede yapılabilmeli.
+- Dört adres de (`GEOCODING_URL`, `FORECAST_URL`, `SAATLIK_URL`, `SICAKLIK_URL`) `src/api/openMeteo.js` içinde, **tüm parametreler okunur şekilde** (template string) dursun. Canlı görev 19 ("parametreyi hocanın söylediği değerle değiştir": `count`, `language`, `forecast_days`, `timezone`…) bu dosyada 10 saniyede yapılabilmeli.
 
 ### 4.4 Konuya özel beklenti (zorunlu — değerlendirilir)
 1. **Paralel dizileri birleştir:** tahmin cevabındaki paralel diziler (`daily.time`, `daily.…`) **tek bir nesne dizisinde** birleştirilip **`FlatList` ile** gösterilecek:
@@ -200,9 +208,9 @@ https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipi
 
 ## 7. Arayüz ("modern" görünüm) — ayrıntı: `/arayuz-tasarimi` skill'i
 
-- **Tema: "gece gökyüzü"** (14 Ara, kullanıcı isteği — telefonların hava durumu uygulamalarındaki koyu gece havası; birebir kopya değil). Her ekranın zemini `LinearGradient` `gokyuzu` = `#061538` → `#0F2D6B` → `#1C4A94` (koyu mavi gökyüzü); **tüm kartlar şeffaf** (şehir kartı, gün satırı, saatlik satır: zemin yok, yalnızca %12 beyaz kenar); köşeler `yaricap` = s 8 / m 10 / l 12 (köşeli ama hafif yuvarlak); yazılar beyaz, ikincil yazı `#A5B1CF`; vurgu `#38BDF8`, birincil (Kaydet) `#2563EB`, tehlike `#F87171`. Sekme çubuğu `gokyuzu[2]`, Stack başlıkları `gokyuzu[0]`. Ayrıntı: `src/tema.js` ve `/arayuz-tasarimi`.
-- **Liste ekranı:** gökyüzü üstünde büyük başlık "Damla", alt başlık "Haftalık yağış tahmini"; yarı saydam arama kutusu + Ionicons arama simgesi. Altta sonuç kartları: **şeffaf** (zemin rengi yok), `borderRadius: 12` (köşeli ama hafif yuvarlak, 14 Ara), ince yarı saydam kenarlık, dikey iç boşluk 24, solda `location-outline` simgesi, sağda `chevron-forward`.
-- **Detay ekranı:** tek `FlatList` (iç içe ScrollView **yok**); `ListHeaderComponent` = ortalanmış şehir bilgisi (ad, `admin1 · country`, bugünün emojisi, bugünün yağışı büyük ince rakamla "1,0 mm", "Bugün · olasılık %70", "Bu hafta toplam 12,4 mm") + Kaydet düğmesi + "7 GÜNLÜK YAĞIŞ" başlığı. Her gün satırı: gün adı ("Bugün", "Cmt"…) + tarih ("5 Ara"), emoji, `x,x mm`, olasılık için yatay çubuk (genişlik = %olasılık) ve "%60".
+- **Tema: "gece gökyüzü"** (14 Ara, kullanıcı isteği — telefonların hava durumu uygulamalarındaki koyu gece havası; birebir kopya değil). Her ekranın zemini `LinearGradient` `gokyuzu` = `#061538` → `#0F2D6B` → `#1C4A94` (koyu mavi gökyüzü); **tüm kartlar gökyüzüne gömülü** (şehir kartı, gün satırı, saatlik satır: kenar çizgisi yok, zemin `gomulu` = %30 koyu lacivert, gölge yok; sekme çubuğunun üst çizgisi de yok); köşeler `yaricap` = s 8 / m 10 / l 12 (köşeli ama hafif yuvarlak); yazılar beyaz, ikincil yazı `#A5B1CF`; vurgu `#38BDF8`, birincil (Kaydet) `#2563EB`, tehlike `#F87171`. Sekme çubuğu `gokyuzu[2]`, Stack başlıkları `gokyuzu[0]`. Ayrıntı: `src/tema.js` ve `/arayuz-tasarimi`.
+- **Liste ekranı:** gökyüzü üstünde büyük başlık "Damla", alt başlık "Haftalık yağış tahmini"; yarı saydam arama kutusu + Ionicons arama simgesi. Altta sonuç kartları: **gömülü** (`gomulu` yarı saydam koyu zemin, kenar çizgisi yok), `borderRadius: 12` (köşeli ama hafif yuvarlak, 14 Ara), dikey iç boşluk 24, solda `location-outline` simgesi, sağda `chevron-forward`.
+- **Detay ekranı:** tek `FlatList` (iç içe ScrollView **yok**); `ListHeaderComponent` = ortalanmış şehir adı ve `admin1 · country`; emoji ile bugünün yağışı **yan yana** büyük ince rakam ("14,7 mm"), altında `havaDurumu`; gömülü **sıcaklık hapı** (termometre, "7°  Y:8°  D:1°"); gömülü **özet kartı** (şemsiye "Bugün yağış olasılığı %70", damla "Bu hafta toplam 12,4 mm yağış" — simgeli cümleler, etiket↔değer sütunu **değil**, canlı görev 5 ile karışmasın); **hap şeklinde yarı saydam Kaydet düğmesi** (`dugmeZemin`); "7 GÜNLÜK YAĞIŞ" başlığı. Her gün satırı: gün adı + tarih, emoji, `x,x mm · durum`, olasılık çubuğu ve "%60".
 - **Kaydedilenler:** büyük başlık, kart satırlar (şehir adı + alt satır), sağda kırmızı `trash-outline` düğmesi.
 - Dokunulabilir her şey `Pressable` + basılıyken hafif opaklık.
 - Türkçe sayı biçimi: `toFixed(1).replace('.', ',')`.
@@ -284,7 +292,7 @@ Kontrol günü 1–30 arasından bir görev kurayla çekilir; **2,5 dakikada, de
 | 19 | API parametresi değiştir | URL'ler `openMeteo.js`'de okunur hâlde. |
 | 20 | Yükleniyor göstergesi | `ActivityIndicator` / "Yükleniyor…" **yok**. |
 | 21 | Hata mesajı + Tekrar dene | Sadece `try/catch` + `console.log`; ekranda mesaj **yok**. |
-| 22 | Yeni alan (hoca seçer) | Yalnız varyant b alanları gösteriliyor. |
+| 22 | Yeni alan (hoca seçer) | Varyant b alanları + Detay'da bugünün sıcaklığı (kullanıcı isteği, §4.2b). Hoca başka bir alan seçer. |
 | 23 | Başlıkta kaydın adı | Detay başlığı **sabit** "Yağış Tahmini". Şehir adı gövdedeki kartta. |
 | 24 | Kaydedilenlerden detaya | **Uygulamada VAR** (11 Ara, kullanıcı isteğiyle): Kaydedilenler satırına dokununca Detay açılır. Kurada çıkarsa yapılacak iş yok. |
 | 25 | Hakkında ekranı | Yok. |

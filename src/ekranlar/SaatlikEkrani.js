@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { renkler, bosluk, yaricap, yazi, gradyan } from '../tema';
+import { renkler, bosluk, yaricap, yazi, gokyuzu } from '../tema';
 import { saatlikTahminGetir } from '../api/openMeteo';
 import { havaEmojisi } from '../yardimcilar/havaKodu';
 import { gunAdi, kisaTarih } from '../yardimcilar/tarih';
@@ -41,71 +41,70 @@ export default function SaatlikEkrani({ route }) {
   }
 
   return (
-    <FlatList
-      style={stiller.ekran}
-      contentContainerStyle={stiller.listeIci}
-      data={saatler}
-      keyExtractor={(item) => item.saat} // bir günde her saat bir kez → benzersiz anahtar
-      ListHeaderComponent={
-        <LinearGradient colors={gradyan} style={stiller.kart}>
-          <Text style={stiller.ad}>{sehir.name}</Text>
-          <Text style={stiller.alt}>
-            {gunAdi(tarih)} · {kisaTarih(tarih)}
-          </Text>
-          {saatler.length > 0 && (
-            <Text style={stiller.toplam}>
-              Gün boyu toplam{' '}
-              <Text style={stiller.kalin}>{gunlukToplam.toFixed(1).replace('.', ',')} mm</Text>
+    // Zemin: Detay'daki gibi gece gökyüzü; FlatList saydam.
+    <LinearGradient colors={gokyuzu} style={stiller.ekran}>
+      <FlatList
+        contentContainerStyle={stiller.listeIci}
+        data={saatler}
+        keyExtractor={(item) => item.saat} // bir günde her saat bir kez → benzersiz anahtar
+        ListHeaderComponent={
+          <View style={stiller.ust}>
+            <Text style={stiller.ad}>{sehir.name}</Text>
+            <Text style={stiller.alt}>
+              {gunAdi(tarih)} · {kisaTarih(tarih)}
             </Text>
-          )}
-        </LinearGradient>
-      }
-      renderItem={({ item }) => (
-        <View style={stiller.satir}>
-          <Text style={stiller.saat}>{item.saat}</Text>
-          <Text style={stiller.emoji}>{havaEmojisi(item.havaKodu)}</Text>
-          <Text style={stiller.mm}>{item.yagisMm.toFixed(1).replace('.', ',')} mm</Text>
-          {/* Olasılık çubuğu: Detay'daki gün satırıyla aynı fikir (genişlik = olasılık). */}
-          <View style={stiller.cubukDis}>
-            <View style={[stiller.cubukIc, { width: `${item.yagisOlasiligi ?? 0}%` }]} />
+            {saatler.length > 0 && (
+              <Text style={stiller.toplam}>
+                Gün boyu toplam{' '}
+                <Text style={stiller.kalin}>{gunlukToplam.toFixed(1).replace('.', ',')} mm</Text>
+              </Text>
+            )}
           </View>
-          <Text style={stiller.yuzde}>
-            {item.yagisOlasiligi === null ? '–' : `%${item.yagisOlasiligi}`}
-          </Text>
-        </View>
-      )}
-    />
+        }
+        renderItem={({ item }) => (
+          <View style={stiller.satir}>
+            <Text style={stiller.saat}>{item.saat}</Text>
+            <Text style={stiller.emoji}>{havaEmojisi(item.havaKodu)}</Text>
+            <Text style={stiller.mm}>{item.yagisMm.toFixed(1).replace('.', ',')} mm</Text>
+            {/* Olasılık çubuğu: Detay'daki gün satırıyla aynı fikir (genişlik = olasılık). */}
+            <View style={stiller.cubukDis}>
+              <View style={[stiller.cubukIc, { width: `${item.yagisOlasiligi ?? 0}%` }]} />
+            </View>
+            <Text style={stiller.yuzde}>
+              {item.yagisOlasiligi === null ? '–' : `%${item.yagisOlasiligi}`}
+            </Text>
+          </View>
+        )}
+      />
+    </LinearGradient>
   );
 }
 
 const stiller = StyleSheet.create({
   ekran: {
     flex: 1,
-    backgroundColor: renkler.arkaPlan,
   },
   listeIci: {
     padding: bosluk.l,
   },
-  kart: {
-    borderRadius: yaricap.l,
-    padding: bosluk.xl,
-    marginBottom: bosluk.l,
+  ust: {
+    alignItems: 'center', // Detay'daki gibi ortalanmış başlık
+    paddingVertical: bosluk.l,
+    marginBottom: bosluk.s,
   },
   ad: {
-    fontSize: yazi.buyuk,
-    fontWeight: 'bold',
-    color: renkler.beyaz,
+    fontSize: 34,
+    color: renkler.metin,
   },
   alt: {
     fontSize: yazi.normal,
-    color: renkler.beyaz,
-    opacity: 0.8,
+    color: renkler.metinIkincil,
     marginTop: bosluk.xs,
   },
   toplam: {
     fontSize: yazi.normal,
-    color: renkler.beyaz,
-    marginTop: bosluk.l,
+    color: renkler.metin,
+    marginTop: bosluk.s,
   },
   kalin: {
     fontWeight: 'bold',

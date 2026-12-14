@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { renkler, bosluk, yaricap, yazi, gradyan } from '../tema';
+import { renkler, bosluk, yaricap, yazi, gokyuzu } from '../tema';
 import { tahminGetir } from '../api/openMeteo';
 import { kayitliMi, sehirKaydet, sehirCikar } from '../depolama/kaydedilenler';
 import { havaEmojisi } from '../yardimcilar/havaKodu';
@@ -82,96 +82,103 @@ export default function DetayEkrani({ route, navigation }) {
     haftalikToplam += gun.yagisMm;
   }
 
+  const bugun = gunler[0]; // API'nin ilk günü bugündür (tahmin gelmeden undefined)
+
   return (
-    // Tek bir FlatList: şehir kartı listenin başlığında (ListHeaderComponent), günler satırlarda.
-    // Böylece iç içe kaydırma alanı (ScrollView içinde FlatList) olmaz.
-    <FlatList
-      style={stiller.ekran}
-      contentContainerStyle={stiller.listeIci}
-      data={gunler}
-      keyExtractor={(item) => item.tarih} // her gün tek tarih → benzersiz anahtar
-      ListHeaderComponent={
-        <View>
-          <LinearGradient colors={gradyan} style={stiller.sehirKarti}>
-            <View style={stiller.sehirUst}>
-              <View style={stiller.sehirYazilar}>
-                <Text style={stiller.ad}>{sehir.name}</Text>
-                <Text style={stiller.alt}>{altSatir}</Text>
-              </View>
-              {/* API'nin ilk günü bugündür; tahmin gelince bugünün emojisini büyük göster. */}
+    // Zemin: gece gökyüzü renk geçişi; FlatList bunun içinde, kendi zemini yok (saydam).
+    <LinearGradient colors={gokyuzu} style={stiller.ekran}>
+      {/* Tek bir FlatList: şehir bilgisi listenin başlığında (ListHeaderComponent), günler satırlarda.
+          Böylece iç içe kaydırma alanı (ScrollView içinde FlatList) olmaz. */}
+      <FlatList
+        contentContainerStyle={stiller.listeIci}
+        data={gunler}
+        keyExtractor={(item) => item.tarih} // her gün tek tarih → benzersiz anahtar
+        ListHeaderComponent={
+          <View>
+            {/* Ortalanmış şehir bilgisi: ad, il · ülke, bugünün emojisi ve yağışı büyük. */}
+            <View style={stiller.ust}>
+              <Text style={stiller.ad}>{sehir.name}</Text>
+              <Text style={stiller.alt}>{altSatir}</Text>
               {gunler.length > 0 && (
-                <Text style={stiller.bugunEmoji}>{havaEmojisi(gunler[0].havaKodu)}</Text>
+                <View style={stiller.bugun}>
+                  <Text style={stiller.bugunEmoji}>{havaEmojisi(bugun.havaKodu)}</Text>
+                  <Text style={stiller.bugunMm}>
+                    {bugun.yagisMm.toFixed(1).replace('.', ',')}
+                    <Text style={stiller.birim}> mm</Text>
+                  </Text>
+                  <Text style={stiller.ozet}>
+                    Bugün · olasılık {bugun.yagisOlasiligi === null ? '–' : `%${bugun.yagisOlasiligi}`}
+                  </Text>
+                  <Text style={stiller.ozet}>
+                    Bu hafta toplam {haftalikToplam.toFixed(1).replace('.', ',')} mm
+                  </Text>
+                </View>
               )}
             </View>
 
-            {gunler.length > 0 && (
-              <Text style={stiller.toplam}>
-                Bu hafta toplam{' '}
-                <Text style={stiller.toplamSayi}>{haftalikToplam.toFixed(1).replace('.', ',')} mm</Text>
-              </Text>
-            )}
-          </LinearGradient>
+            {/* Düğmenin rengi iki durumda da aynı; yalnızca yazısı değişir. */}
+            <Pressable
+              onPress={kaydetVeyaCikar}
+              style={({ pressed }) => [stiller.dugme, pressed && { opacity: 0.7 }]}
+            >
+              <Ionicons name="bookmark-outline" size={20} color={renkler.beyaz} />
+              <Text style={stiller.dugmeYazi}>{kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}</Text>
+            </Pressable>
 
-          {/* Düğmenin rengi iki durumda da aynı; yalnızca yazısı değişir. */}
-          <Pressable
-            onPress={kaydetVeyaCikar}
-            style={({ pressed }) => [stiller.dugme, pressed && { opacity: 0.7 }]}
-          >
-            <Ionicons name="bookmark-outline" size={20} color={renkler.beyaz} />
-            <Text style={stiller.dugmeYazi}>{kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'}</Text>
-          </Pressable>
-
-          <Text style={stiller.bolumBaslik}>7 Günlük Yağış</Text>
-        </View>
-      }
-      // Güne dokununca o günün saatlik yağışı açılır; şehir ve tarih route.params ile gider.
-      renderItem={({ item }) => (
-        <GunSatiri gun={item} onPress={() => navigation.navigate('Saatlik', { sehir, tarih: item.tarih })} />
-      )}
-    />
+            <View style={stiller.bolum}>
+              <Ionicons name="calendar-outline" size={14} color={renkler.metinIkincil} />
+              <Text style={stiller.bolumBaslik}>7 GÜNLÜK YAĞIŞ</Text>
+            </View>
+          </View>
+        }
+        // Güne dokununca o günün saatlik yağışı açılır; şehir ve tarih route.params ile gider.
+        renderItem={({ item }) => (
+          <GunSatiri gun={item} onPress={() => navigation.navigate('Saatlik', { sehir, tarih: item.tarih })} />
+        )}
+      />
+    </LinearGradient>
   );
 }
 
 const stiller = StyleSheet.create({
   ekran: {
     flex: 1,
-    backgroundColor: renkler.arkaPlan,
   },
   listeIci: {
     padding: bosluk.l,
   },
-  sehirKarti: {
-    borderRadius: yaricap.l,
-    padding: bosluk.xl,
-  },
-  sehirUst: {
-    flexDirection: 'row', // yazılar solda, emoji sağda
-    alignItems: 'center',
-  },
-  sehirYazilar: {
-    flex: 1,
+  ust: {
+    alignItems: 'center', // her şey yatayda ortada
+    paddingVertical: bosluk.l,
   },
   ad: {
-    fontSize: yazi.buyuk,
-    fontWeight: 'bold',
-    color: renkler.beyaz,
+    fontSize: 34,
+    color: renkler.metin,
   },
   alt: {
     fontSize: yazi.normal,
-    color: renkler.beyaz,
-    opacity: 0.8,
+    color: renkler.metinIkincil,
     marginTop: bosluk.xs,
   },
+  bugun: {
+    alignItems: 'center',
+    marginTop: bosluk.s,
+  },
   bugunEmoji: {
-    fontSize: 56,
+    fontSize: 48,
   },
-  toplam: {
+  bugunMm: {
+    fontSize: 64,
+    fontWeight: '200', // ince yazı: büyük rakam zarif dursun
+    color: renkler.metin,
+  },
+  birim: {
+    fontSize: yazi.buyuk,
+  },
+  ozet: {
     fontSize: yazi.normal,
-    color: renkler.beyaz,
-    marginTop: bosluk.l,
-  },
-  toplamSayi: {
-    fontWeight: 'bold',
+    color: renkler.metin,
+    marginTop: bosluk.xs,
   },
   dugme: {
     flexDirection: 'row', // simge ve yazı yan yana
@@ -180,7 +187,7 @@ const stiller = StyleSheet.create({
     backgroundColor: renkler.birincil,
     borderRadius: yaricap.m,
     paddingVertical: bosluk.m,
-    marginTop: bosluk.l,
+    marginTop: bosluk.s,
   },
   dugmeYazi: {
     fontSize: yazi.normal,
@@ -188,11 +195,17 @@ const stiller = StyleSheet.create({
     color: renkler.beyaz,
     marginLeft: bosluk.s,
   },
-  bolumBaslik: {
-    fontSize: yazi.orta,
-    fontWeight: 'bold',
-    color: renkler.metin,
+  bolum: {
+    flexDirection: 'row', // takvim simgesi ve başlık yan yana
+    alignItems: 'center',
     marginTop: bosluk.xl,
     marginBottom: bosluk.m,
+  },
+  bolumBaslik: {
+    fontSize: yazi.kucuk,
+    fontWeight: '600',
+    color: renkler.metinIkincil,
+    letterSpacing: 0.5, // harfler arası biraz boşluk (büyük harf başlık)
+    marginLeft: bosluk.xs,
   },
 });

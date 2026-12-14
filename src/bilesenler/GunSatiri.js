@@ -18,7 +18,7 @@ export default function GunSatiri({ gun, onPress }) {
   return (
     // Pressable: basılıyken satır hafif soluklaşır (SehirKarti'ndaki gibi).
     <Pressable onPress={onPress} style={({ pressed }) => [stiller.dis, pressed && { opacity: 0.7 }]}>
-      {/* Satırın zemini: SehirKarti'ndaki gibi beyazdan açık maviye çapraz geçiş. */}
+      {/* Satırın zemini: SehirKarti'ndaki gibi yarı saydam beyazdan daha saydama çapraz geçiş. */}
       <LinearGradient colors={kartGradyan} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={stiller.kart}>
         <View style={stiller.solSutun}>
           <Text style={stiller.gunAdi}>{gunAdi(gun.tarih)}</Text>

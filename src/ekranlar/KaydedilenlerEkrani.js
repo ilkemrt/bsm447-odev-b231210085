@@ -3,11 +3,11 @@
 // Şehre dokununca Detay açılır; çöp kutusu şehri çıkarır, ama önce "Emin misiniz?" diye sorar (ek kural 4).
 
 import { useCallback, useState } from 'react';
-import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
+import { Alert, FlatList, StyleSheet, Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { renkler, bosluk, yaricap, yazi, gradyan } from '../tema';
+import { renkler, bosluk, gokyuzu } from '../tema';
 import { kaydedilenleriGetir, sehirCikar } from '../depolama/kaydedilenler';
 import SehirKarti from '../bilesenler/SehirKarti';
 
@@ -49,11 +49,9 @@ export default function KaydedilenlerEkrani({ navigation }) {
   }
 
   return (
-    <View style={stiller.ekran}>
-      {/* İnce gradyanlı başlık şeridi (Liste ekranındaki hero ile aynı renkler). */}
-      <LinearGradient colors={gradyan} style={[stiller.baslikAlani, { paddingTop: kenarlar.top + bosluk.l }]}>
-        <Text style={stiller.baslik}>Kaydedilenler</Text>
-      </LinearGradient>
+    // Zemin: Liste ekranındaki gibi gece gökyüzü renk geçişi.
+    <LinearGradient colors={gokyuzu} style={stiller.ekran}>
+      <Text style={[stiller.baslik, { paddingTop: kenarlar.top + bosluk.xl }]}>Kaydedilenler</Text>
 
       <FlatList
         data={kayitlar}
@@ -68,25 +66,19 @@ export default function KaydedilenlerEkrani({ navigation }) {
         )}
         contentContainerStyle={stiller.listeIci}
       />
-    </View>
+    </LinearGradient>
   );
 }
 
 const stiller = StyleSheet.create({
   ekran: {
     flex: 1,
-    backgroundColor: renkler.arkaPlan,
-  },
-  baslikAlani: {
-    paddingHorizontal: bosluk.xl,
-    paddingBottom: bosluk.l,
-    borderBottomLeftRadius: yaricap.l, // yalnızca alt köşeler yuvarlak
-    borderBottomRightRadius: yaricap.l,
   },
   baslik: {
-    fontSize: yazi.dev,
+    fontSize: 36,
     fontWeight: 'bold',
-    color: renkler.beyaz,
+    color: renkler.metin,
+    paddingHorizontal: bosluk.l,
   },
   listeIci: {
     padding: bosluk.l,

@@ -9,7 +9,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 
-import { renkler } from './src/tema';
+import { renkler, gokyuzu } from './src/tema';
 import ListeEkrani from './src/ekranlar/ListeEkrani';
 import DetayEkrani from './src/ekranlar/DetayEkrani';
 import KaydedilenlerEkrani from './src/ekranlar/KaydedilenlerEkrani';
@@ -25,8 +25,10 @@ function Sekmeler() {
     <Sekme.Navigator
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: renkler.birincil, // seçili sekmenin rengi
+        tabBarActiveTintColor: renkler.beyaz, // seçili sekmenin rengi
         tabBarInactiveTintColor: renkler.metinIkincil, // diğer sekmelerin rengi
+        // Sekme çubuğu gökyüzünün en alt rengiyle aynı → ekranla bütün görünür.
+        tabBarStyle: { backgroundColor: gokyuzu[2], borderTopColor: renkler.kenar },
       }}
     >
       <Sekme.Screen
@@ -69,7 +71,9 @@ export default function App() {
             component={DetayEkrani}
             options={{
               title: 'Yağış Tahmini',
-              headerStyle: { backgroundColor: renkler.birincilKoyu }, // başlık çubuğu lacivert
+              // Başlık çubuğu gökyüzünün en üst rengiyle aynı (gokyuzu[0]: dizinin ilk elemanı) → ekranla bütün görünür.
+              headerStyle: { backgroundColor: gokyuzu[0] },
+              headerShadowVisible: false, // başlığın altındaki ayırıcı çizgi olmasın
               headerTintColor: renkler.beyaz, // başlık yazısı ve geri oku beyaz
             }}
           />
@@ -78,13 +82,14 @@ export default function App() {
             component={SaatlikEkrani}
             options={{
               title: 'Saatlik Yağış',
-              headerStyle: { backgroundColor: renkler.birincilKoyu },
+              headerStyle: { backgroundColor: gokyuzu[0] },
+              headerShadowVisible: false,
               headerTintColor: renkler.beyaz,
             }}
           />
         </Yigin.Navigator>
       </NavigationContainer>
-      {/* Üst kısımlar koyu mavi olduğu için durum çubuğu yazıları (saat, pil) açık renk. */}
+      {/* Zemin koyu (gece gökyüzü) olduğu için durum çubuğu yazıları (saat, pil) açık renk. */}
       <StatusBar style="light" />
     </SafeAreaProvider>
   );

@@ -22,9 +22,9 @@ export default function SehirKarti({ sehir, onPress, onSil }) {
       disabled={!onPress}
       style={({ pressed }) => [stiller.dis, pressed && { opacity: 0.7 }]}
     >
-      {/* Kartın zemini: sol üstten (x:0, y:0) sağ alta (x:1, y:1) beyazdan açık maviye geçiş. */}
+      {/* Kartın zemini: sol üstten (x:0, y:0) sağ alta (x:1, y:1) yarı saydam beyazdan daha saydama geçiş. */}
       <LinearGradient colors={kartGradyan} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={stiller.kart}>
-        <Ionicons name="location-outline" size={24} color={renkler.birincil} />
+        <Ionicons name="location-outline" size={24} color={renkler.vurgu} />
 
         <View style={stiller.yazilar}>
           <Text style={stiller.baslik}>{sehir.name}</Text>

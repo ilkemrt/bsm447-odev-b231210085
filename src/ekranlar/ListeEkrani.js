@@ -1,5 +1,5 @@
 // Liste ekranı ("Şehirler" sekmesi).
-// Üstte gradyanlı başlık alanı (hero) ve içinde arama kutusu var.
+// Gece gökyüzü zemin üstünde büyük başlık ve yarı saydam arama kutusu var.
 // Yazılan şehir geocoding API'de aranır, sonuçlar FlatList ile listelenir.
 // Bir şehre dokununca Detay ekranı o şehirle (route.params) açılır.
 
@@ -9,7 +9,7 @@ import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { renkler, bosluk, yaricap, yazi, gradyan } from '../tema';
+import { renkler, bosluk, yaricap, yazi, gokyuzu } from '../tema';
 import { sehirAra } from '../api/openMeteo';
 import SehirKarti from '../bilesenler/SehirKarti';
 
@@ -66,13 +66,14 @@ export default function ListeEkrani({ navigation }) {
     navigation.navigate('Detay', { sehir }); // { sehir } → { sehir: sehir } kısaltması
   }
 
-  // Çentik ve durum çubuğunun kapladığı alan; hero'yu bunun altından başlatıyoruz.
+  // Çentik ve durum çubuğunun kapladığı alan; başlığı bunun altından başlatıyoruz.
   const kenarlar = useSafeAreaInsets();
 
   return (
-    <View style={stiller.ekran}>
-      {/* Hero: renk geçişli başlık alanı. Üst boşluk telefona göre değiştiği için inline (dinamik) stil. */}
-      <LinearGradient colors={gradyan} style={[stiller.hero, { paddingTop: kenarlar.top + bosluk.xl }]}>
+    // Tüm ekranın zemini: yukarıdan aşağıya gece gökyüzü renk geçişi.
+    <LinearGradient colors={gokyuzu} style={stiller.ekran}>
+      {/* Başlık alanı. Üst boşluk telefona göre değiştiği için inline (dinamik) stil. */}
+      <View style={[stiller.ust, { paddingTop: kenarlar.top + bosluk.xl }]}>
         <Text style={stiller.baslik}>Damla</Text>
         <Text style={stiller.altBaslik}>Haftalık yağış tahmini</Text>
 
@@ -88,7 +89,7 @@ export default function ListeEkrani({ navigation }) {
             autoCorrect={false}
           />
         </View>
-      </LinearGradient>
+      </View>
 
       {/* Koşullu çizim: arama boşsa ipucunu göster (&& → C++'taki if gibi düşün). */}
       {arama.length === 0 && (
@@ -107,39 +108,34 @@ export default function ListeEkrani({ navigation }) {
         contentContainerStyle={stiller.listeIci}
         keyboardShouldPersistTaps="handled" // klavye açıkken satıra ilk dokunuş da çalışsın
       />
-    </View>
+    </LinearGradient>
   );
 }
 
 const stiller = StyleSheet.create({
   ekran: {
     flex: 1, // ekranda kalan tüm alanı kapla
-    backgroundColor: renkler.arkaPlan,
   },
-  hero: {
-    paddingHorizontal: bosluk.xl,
-    paddingBottom: bosluk.xl,
-    borderBottomLeftRadius: yaricap.l, // yalnızca alt köşeler yuvarlak
-    borderBottomRightRadius: yaricap.l,
+  ust: {
+    paddingHorizontal: bosluk.l,
   },
   baslik: {
-    fontSize: yazi.dev,
+    fontSize: 36,
     fontWeight: 'bold',
-    color: renkler.beyaz,
+    color: renkler.metin,
   },
   altBaslik: {
     fontSize: yazi.normal,
-    color: renkler.beyaz,
-    opacity: 0.8, // %80 görünür
+    color: renkler.metinIkincil,
     marginTop: bosluk.xs,
   },
   aramaKutusu: {
     flexDirection: 'row', // simge ve yazı kutusu yan yana
     alignItems: 'center',
-    backgroundColor: renkler.beyaz,
-    borderRadius: yaricap.tam, // hap şekli
-    paddingHorizontal: bosluk.l,
-    height: 48,
+    backgroundColor: renkler.aramaZemin, // yarı saydam: arkadaki gökyüzü görünür
+    borderRadius: yaricap.s,
+    paddingHorizontal: bosluk.m,
+    height: 44,
     marginTop: bosluk.l,
   },
   aramaGirdisi: {

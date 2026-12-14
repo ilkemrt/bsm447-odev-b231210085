@@ -1,10 +1,11 @@
 // Saatlik yağış ekranı (Stack ile Detay'ın üstünde açılır, başlığı "Saatlik Yağış").
 // Detay'da dokunulan günü ve şehri route.params ile alır; o günün 24 saatini çekip
-// her saati FlatList'te bir satır olarak gösterir: saat, emoji, mm, hava durumu ve olasılık çubuğu.
+// her saati FlatList'te bir satır olarak gösterir: saat, emoji, mm, hava durumu, olasılık çubuğu ve sıcaklık.
 
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { renkler, bosluk, yaricap, yazi, gokyuzu } from '../tema';
 import { saatlikTahminGetir } from '../api/openMeteo';
 import { havaEmojisi, havaDurumu } from '../yardimcilar/havaKodu';
@@ -12,7 +13,7 @@ import { gunAdi, kisaTarih } from '../yardimcilar/tarih';
 
 export default function SaatlikEkrani({ route }) {
   const { sehir, tarih } = route.params; // Detay'dan: navigate('Saatlik', { sehir, tarih })
-  const [saatler, setSaatler] = useState([]); // { saat, yagisMm, yagisOlasiligi, havaKodu } dizisi
+  const [saatler, setSaatler] = useState([]); // { saat, yagisMm, yagisOlasiligi, havaKodu, sicaklik } dizisi
 
   useEffect(() => {
     let iptal = false;
@@ -34,10 +35,16 @@ export default function SaatlikEkrani({ route }) {
     };
   }, [sehir, tarih]);
 
-  // Günün toplam yağışı: 24 saatin mm değerlerini topla.
+  // Günün toplam yağışı ve en yüksek/en düşük sıcaklığı: 24 saati tek döngüde gez.
+  // -Infinity / Infinity: ilk karşılaştırmada mutlaka değişsin diye başlangıç değeri
+  // (C++'taki numeric_limits<double>::lowest() / max() gibi).
   let gunlukToplam = 0;
+  let enYuksek = -Infinity;
+  let enDusuk = Infinity;
   for (const s of saatler) {
     gunlukToplam += s.yagisMm;
+    enYuksek = Math.max(enYuksek, s.sicaklik);
+    enDusuk = Math.min(enDusuk, s.sicaklik);
   }
 
   return (
@@ -58,6 +65,15 @@ export default function SaatlikEkrani({ route }) {
                 Gün boyu toplam{' '}
                 <Text style={stiller.kalin}>{gunlukToplam.toFixed(1).replace('.', ',')} mm</Text>
               </Text>
+            )}
+            {/* Sıcaklık hapı (Detay'daki gibi): o günün en yüksek ve en düşük sıcaklığı. */}
+            {saatler.length > 0 && (
+              <View style={stiller.hap}>
+                <Ionicons name="thermometer-outline" size={16} color={renkler.vurgu} />
+                <Text style={stiller.hapYazi}>
+                  Y:{Math.round(enYuksek)}°  D:{Math.round(enDusuk)}°
+                </Text>
+              </View>
             )}
           </View>
         }
@@ -80,6 +96,8 @@ export default function SaatlikEkrani({ route }) {
                 </Text>
               </View>
             </View>
+            {/* En sağda o saatin sıcaklığı, tam sayıya yuvarlanmış. */}
+            <Text style={stiller.sicaklik}>{Math.round(item.sicaklik)}°</Text>
           </View>
         )}
       />
@@ -115,6 +133,27 @@ const stiller = StyleSheet.create({
   },
   kalin: {
     fontWeight: 'bold',
+  },
+  hap: {
+    flexDirection: 'row', // simge ve yazı yan yana
+    alignItems: 'center',
+    backgroundColor: renkler.gomulu, // kartlarla aynı gömülü zemin
+    borderRadius: yaricap.tam, // hap şekli
+    paddingVertical: bosluk.xs + 2,
+    paddingHorizontal: bosluk.m,
+    marginTop: bosluk.m,
+  },
+  hapYazi: {
+    fontSize: yazi.normal,
+    color: renkler.metin,
+    marginLeft: bosluk.xs,
+  },
+  sicaklik: {
+    width: 44,
+    textAlign: 'right',
+    fontSize: yazi.orta,
+    fontWeight: '600',
+    color: renkler.metin,
   },
   satir: {
     flexDirection: 'row', // saat, emoji ve sağ blok yan yana

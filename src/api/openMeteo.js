@@ -13,8 +13,9 @@ const FORECAST_URL =
 
 // Saatlik yağış (aynı forecast API'si, günlük yerine saatlik alanlar). Yalnızca seçilen günün
 // 24 saati istenir: start_date = end_date = o gün. 7 günlük tablonun varyant adresi (FORECAST_URL) değişmez.
+// temperature_2m → her saatin sıcaklığı (kullanıcı isteğiyle eklendi, 14 Ara).
 const SAATLIK_URL =
-  'https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipitation,precipitation_probability,weather_code';
+  'https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipitation,precipitation_probability,weather_code,temperature_2m';
 
 // Sıcaklık (kullanıcı isteğiyle eklendi, belgede yok). Varyant adresine (FORECAST_URL) dokunmamak için ayrı istek.
 // current → şu anki sıcaklık; daily → bugünün en yüksek/en düşük sıcaklığı; forecast_days=1 → yalnızca bugün.
@@ -81,6 +82,7 @@ export function saatleriBirlestir(veri) {
     yagisMm: veri.hourly.precipitation[i], // o saatteki yağış (mm)
     yagisOlasiligi: veri.hourly.precipitation_probability[i], // yağış olasılığı (%), null olabilir
     havaKodu: veri.hourly.weather_code[i],
+    sicaklik: veri.hourly.temperature_2m[i], // o saatteki sıcaklık (°C)
   }));
 
   return saatler;

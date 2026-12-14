@@ -199,14 +199,14 @@ https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipi
 
 ## 7. Arayüz ("modern" görünüm) — ayrıntı: `/arayuz-tasarimi` skill'i
 
-- **Renkler** (`src/tema.js`, tek yerde): arka plan `#DBEAFE` (canlı açık mavi, 12 Ara), kart `#FFFFFF`, birincil `#2563EB`, koyu birincil `#1E3A8A`, vurgu `#0EA5E9`, metin `#0F172A`, ikincil metin `#64748B`, kenar `#FFFFFF`, tehlike `#DC2626`; kart zemini `kartGradyan` = `#FFFFFF` → `#EFF6FF` (12 Ara, kullanıcı isteği: yumuşak, fadeli, biraz uzun kartlar).
-- **Liste ekranı:** üstte koyu maviden açık maviye `expo-linear-gradient` hero; büyük başlık "Damla", alt başlık "Haftalık yağış tahmini"; hero içinde beyaz, yuvarlak (pill) arama kutusu + Ionicons arama simgesi. Altta sonuç kartları: `LinearGradient` (`kartGradyan`, sol üst → sağ alt), `borderRadius: 24`, beyaz ince kenarlık, dikey iç boşluk 24, solda `location-outline` simgesi, sağda `chevron-forward`.
-- **Detay ekranı:** tek `FlatList` (iç içe ScrollView **yok**); `ListHeaderComponent` = gradyanlı şehir kartı (ad, `admin1 · country`, bugünün emojisi büyük, haftalık toplam yağış "Bu hafta 12,4 mm") + Kaydet düğmesi. Her gün satırı: gün adı ("Bugün", "Cmt"…) + tarih ("5 Ara"), emoji, `x,x mm`, olasılık için yatay çubuk (genişlik = %olasılık) ve "%60".
+- **Tema: "gece gökyüzü"** (14 Ara, kullanıcı isteği — telefonların hava durumu uygulamalarındaki koyu gece havası; birebir kopya değil). Her ekranın zemini `LinearGradient` `gokyuzu` = `#0B1026` → `#1B2A4E` → `#2E4372`; kartlar yarı saydam beyaz (`kartGradyan` = %14 → %5 beyaz, kenar %12 beyaz); yazılar beyaz, ikincil yazı `#A5B1CF`; vurgu `#38BDF8`, birincil (Kaydet) `#2563EB`, tehlike `#F87171`. Sekme çubuğu `gokyuzu[2]`, Stack başlıkları `gokyuzu[0]`. Ayrıntı: `src/tema.js` ve `/arayuz-tasarimi`.
+- **Liste ekranı:** gökyüzü üstünde büyük başlık "Damla", alt başlık "Haftalık yağış tahmini"; yarı saydam arama kutusu + Ionicons arama simgesi. Altta sonuç kartları: `LinearGradient` (`kartGradyan`, sol üst → sağ alt), `borderRadius: 24`, ince yarı saydam kenarlık, dikey iç boşluk 24, solda `location-outline` simgesi, sağda `chevron-forward`.
+- **Detay ekranı:** tek `FlatList` (iç içe ScrollView **yok**); `ListHeaderComponent` = ortalanmış şehir bilgisi (ad, `admin1 · country`, bugünün emojisi, bugünün yağışı büyük ince rakamla "1,0 mm", "Bugün · olasılık %70", "Bu hafta toplam 12,4 mm") + Kaydet düğmesi + "7 GÜNLÜK YAĞIŞ" başlığı. Her gün satırı: gün adı ("Bugün", "Cmt"…) + tarih ("5 Ara"), emoji, `x,x mm`, olasılık için yatay çubuk (genişlik = %olasılık) ve "%60".
 - **Kaydedilenler:** büyük başlık, kart satırlar (şehir adı + alt satır), sağda kırmızı `trash-outline` düğmesi.
 - Dokunulabilir her şey `Pressable` + basılıyken hafif opaklık.
 - Türkçe sayı biçimi: `toFixed(1).replace('.', ',')`.
 - Tarih: `"2026-12-05"` → `split('-')` ile `new Date(yıl, ay - 1, gün)`; gün/ay adlarını **kendi dizilerimizden** al (`['Paz','Pzt','Sal','Çar','Per','Cum','Cmt']`, `['Oca','Şub',…]`). `new Date("2026-12-05")` UTC olarak okur — kullanma.
-- Yalnızca **aydınlık tema** (karanlık tema başka öğrencinin ek kuralı; uğraşma).
+- **Tek, sabit tema** (gece gökyüzü). Sisteme göre açık/koyu geçiş (`useColorScheme`, karanlık tema desteği) **yok** — o başka öğrencinin ek kuralı; uğraşma.
 
 ## 8. Kod yazma kuralları
 

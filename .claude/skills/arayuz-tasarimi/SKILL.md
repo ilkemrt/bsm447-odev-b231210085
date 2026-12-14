@@ -5,50 +5,57 @@ description: Damla uygulamasının modern arayüz kuralları (renk, tipografi, k
 
 # Arayüz tasarımı — "Damla"
 
-Hedef: sade, ferah, yağmur temalı, modern bir görünüm — **açıklaması kolay kodla**. Yalnızca React Native çekirdek bileşenleri + `expo-linear-gradient` + `@expo/vector-icons` (Ionicons) + `react-native-safe-area-context`.
+Hedef: **gece gökyüzü** temalı (14 Ara, kullanıcı isteği: telefonların hava durumu uygulamalarındaki koyu, yıldızlı-gece havası — birebir kopya değil), sade, modern bir görünüm — **açıklaması kolay kodla**. Yalnızca React Native çekirdek bileşenleri + `expo-linear-gradient` + `@expo/vector-icons` (Ionicons) + `react-native-safe-area-context`.
 
 ## Tasarım belirteçleri (`src/tema.js`)
 ```js
 export const renkler = {
-  arkaPlan: '#DBEAFE', kart: '#FFFFFF', kenar: '#FFFFFF',
-  birincil: '#2563EB', birincilKoyu: '#1E3A8A', vurgu: '#0EA5E9', vurguAcik: '#E0F2FE',
-  metin: '#0F172A', metinIkincil: '#64748B', beyaz: '#FFFFFF', tehlike: '#DC2626',
+  arkaPlan: '#16213F', kart: 'rgba(255,255,255,0.08)', kenar: 'rgba(255,255,255,0.12)',
+  aramaZemin: 'rgba(255,255,255,0.14)', birincil: '#2563EB', vurgu: '#38BDF8',
+  vurguAcik: 'rgba(255,255,255,0.15)', metin: '#FFFFFF', metinIkincil: '#A5B1CF',
+  beyaz: '#FFFFFF', tehlike: '#F87171',
 };
 export const bosluk = { xs: 4, s: 8, m: 12, l: 16, xl: 24 };
 export const yaricap = { s: 10, m: 16, l: 24, tam: 999 };
 export const yazi = { dev: 32, buyuk: 22, orta: 17, normal: 15, kucuk: 13 };
-export const gradyan = ['#1E3A8A', '#2563EB', '#0EA5E9'];
-export const kartGradyan = ['#FFFFFF', '#EFF6FF']; // kart zemini: beyaz → çok açık mavi (12 Ara)
+export const gokyuzu = ['#0B1026', '#1B2A4E', '#2E4372']; // ekran zemini, yukarıdan aşağı
+export const kartGradyan = ['rgba(255,255,255,0.14)', 'rgba(255,255,255,0.05)']; // kart zemini (fade)
 ```
 Tüm renkler buradan gelir; dosyalarda çıplak hex yazma (öğrenci canlı görevde rengi tek yerden bulsun diye, istisna: görev sırasında).
 
 ## Ekranlar
+Her ekranın kökü `<LinearGradient colors={gokyuzu} style={{ flex: 1 }}>`; içindeki `FlatList`'in kendi zemini yok (saydam). Durum çubuğu `<StatusBar style="light" />` (App.js).
+
 ### Liste
-- Hero'nun üst boşluğu `useSafeAreaInsets().top` ile (çentik/durum çubuğu altına taşmasın). Bunun için `App.js`'de her şey `SafeAreaProvider` içinde olmalı. Durum çubuğu: Liste'de `<StatusBar style="light" />` (expo-status-bar).
-- **Hero:** `LinearGradient` (`gradyan`), alt köşeler `yaricap.l`, iç boşluk `bosluk.xl`. Başlık "Damla" (`yazi.dev`, kalın, beyaz), alt başlık "Haftalık yağış tahmini" (beyaz, %80 opak).
-- **Arama kutusu:** hero içinde beyaz pill (`yaricap.tam`), solda `search` Ionicons (`metinIkincil`), `placeholder="Şehir ara…"`, `autoCorrect={false}`. ✕ temizleme düğmesi **koyma** (canlı görev 9).
-- Arama boşken listede değil, hero altında ipucu: 🌧️ + "Yağış tahmini için bir şehir ara" (ikincil metin).
-- **Sonuç kartı (`SehirKarti`):** `Pressable` (dışta, `marginBottom` + basılı opaklık) içinde `LinearGradient` (`kartGradyan`, start `{x:0,y:0}` → end `{x:1,y:1}`), `yaricap.l`, `borderWidth: 1` + `kenar`, `paddingVertical: bosluk.xl`, **gölge yok**; solda `location-outline` (birincil), ortada başlık (`yazi.orta`, 600) + alt satır `admin1 · country` (`yazi.kucuk`, `metinIkincil`), sağda `chevron-forward`. Kartlar arası `marginBottom: bosluk.m`. `numberOfLines` **verme**.
+- Başlık alanı hero kartı **değil**, doğrudan gökyüzü üstünde: üst boşluk `useSafeAreaInsets().top + bosluk.xl`. Başlık "Damla" (36, kalın, `metin`), alt başlık "Haftalık yağış tahmini" (`metinIkincil`).
+- **Arama kutusu:** yarı saydam (`aramaZemin`), `yaricap.s`, yükseklik 44, solda `search` Ionicons (`metinIkincil`), `placeholder="Şehir ara…"`, `autoCorrect={false}`. ✕ temizleme düğmesi **koyma** (canlı görev 9).
+- Arama boşken ipucu: 🌧️ + "Yağış tahmini için bir şehir ara" (ikincil metin).
+- **Sonuç kartı (`SehirKarti`):** `Pressable` (dışta, `marginBottom` + basılı opaklık) içinde `LinearGradient` (`kartGradyan`, start `{x:0,y:0}` → end `{x:1,y:1}`), `yaricap.l`, `borderWidth: 1` + `kenar`, `paddingVertical: bosluk.xl`, **gölge yok**; solda `location-outline` (`vurgu`), ortada başlık (`yazi.orta`, 600) + alt satır `admin1 · country` (`yazi.kucuk`, `metinIkincil`), sağda `chevron-forward`. Kartlar arası `marginBottom: bosluk.m`. `numberOfLines` **verme**.
 
 ### Detay
 - Tek `FlatList`; `ListHeaderComponent` içinde:
-  - **Şehir kartı:** `LinearGradient`, `yaricap.l`, şehir adı (beyaz, `yazi.buyuk`), `admin1 · country`, sağda bugünün emojisi (fontSize ~56), altında "Bu hafta toplam **12,4 mm**".
+  - **Ortalanmış şehir bilgisi (kart yok):** şehir adı (34, ince), `admin1 · country` (`metinIkincil`), bugünün emojisi (48), bugünün yağışı **büyük ve ince** (`fontSize: 64`, `fontWeight: '200'`, yanında küçük " mm"), "Bugün · olasılık %70", "Bu hafta toplam 12,4 mm". Sıcaklık **yok** (varyant b).
   - **Kaydet düğmesi:** tam genişlik, `birincil` zemin, beyaz yazı, `bookmark-outline` simgesi; metin `kayitli ? 'Kaydedilenlerden çıkar' : 'Kaydet'`. **Renk iki durumda da aynı** (canlı görev 12).
-  - Bölüm başlığı "7 Günlük Yağış".
+  - Bölüm başlığı: `calendar-outline` + "7 GÜNLÜK YAĞIŞ" (küçük, büyük harf, `metinIkincil`).
 - **`GunSatiri`:** `SehirKarti` ile aynı gradyanlı kart yapısı (`yaricap.l`, `paddingVertical: bosluk.xl`), yatay: sol sütun gün ("Bugün"/"Cmt", kalın) + tarih ("5 Ara", küçük gri); orta emoji (fontSize 28); sağ blok: `x,x mm` (kalın) ve altında olasılık çubuğu: dış `View` (yükseklik 6, `vurguAcik`, `yaricap.tam`), iç `View` genişliği `${olasilik ?? 0}%` (`vurgu`) + yanında "%60" ya da "–".
 
+### Saatlik
+- Detay gibi ortalanmış başlık (şehir adı, "Bugün · 14 Ara", "Gün boyu toplam X mm"); satırlar düz yarı saydam kart (`kart` + `kenar`).
+
 ### Kaydedilenler
-- Üstte sade büyük başlık "Kaydedilenler" (hero yok ya da ince gradyan şerit — Liste ile tutarlı ol).
+- Gökyüzü üstünde büyük başlık "Kaydedilenler" (36, kalın; şerit/kart yok).
 - Satır: `SehirKarti`; dokununca Detay açılır (canlı görev 24 — kullanıcı isteğiyle uygulamada var), sağda `trash-outline` (`tehlike`) `Pressable` → onaylı silme (ek kural 4).
 - Boşken özel ekran **yok** (canlı görev 6).
 
-### Sekmeler
-- `tabBarActiveTintColor: renkler.birincil`, `tabBarInactiveTintColor: renkler.metinIkincil`, Ionicons dolu/boş varyantları `focused`'a göre. `tabBarLabel` ve `tabBarIcon` her ekranda açıkça yazılı (canlı görev 26).
+### Sekmeler ve Stack başlıkları
+- `tabBarActiveTintColor: renkler.beyaz`, `tabBarInactiveTintColor: renkler.metinIkincil`, `tabBarStyle: { backgroundColor: gokyuzu[2], borderTopColor: renkler.kenar }`; Ionicons dolu/boş varyantları `focused`'a göre. `tabBarLabel` ve `tabBarIcon` her ekranda açıkça yazılı (canlı görev 26).
+- Detay/Saatlik başlığı: `headerStyle: { backgroundColor: gokyuzu[0] }`, `headerShadowVisible: false`, `headerTintColor: renkler.beyaz`.
 
 ## Etkileşim
 - `Pressable` + `style={({ pressed }) => [stiller.kart, pressed && { opacity: 0.7 }]}`.
 - Animasyon kütüphanesi yok.
 
 ## Yapma
-- Gölge (`elevation`, `shadow*`) liste kartlarında (görev 3) · zebra (1) · ayraç (16) · `numberOfLines` (4) · loading/hata ekranları (20, 21) · boş durum ekranları (6, 17) · karanlık tema.
+- Gölge (`elevation`, `shadow*`) liste kartlarında (görev 3) · zebra (1) · ayraç (16) · `numberOfLines` (4) · loading/hata ekranları (20, 21) · boş durum ekranları (6, 17).
+- Sisteme göre açık/koyu tema geçişi (`useColorScheme`, karanlık tema desteği) — başka öğrencinin ek kuralı. Bizim tek, sabit bir "gece gökyüzü" görünümümüz var.
 - Özel font yükleme (expo-font) — sistem fontu + ağırlıklar yeterli.

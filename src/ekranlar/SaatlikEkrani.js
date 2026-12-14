@@ -1,13 +1,13 @@
 // Saatlik yağış ekranı (Stack ile Detay'ın üstünde açılır, başlığı "Saatlik Yağış").
 // Detay'da dokunulan günü ve şehri route.params ile alır; o günün 24 saatini çekip
-// her saati FlatList'te bir satır olarak gösterir: saat, emoji, mm ve olasılık çubuğu.
+// her saati FlatList'te bir satır olarak gösterir: saat, emoji, mm, hava durumu ve olasılık çubuğu.
 
 import { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { renkler, bosluk, yaricap, yazi, gokyuzu } from '../tema';
 import { saatlikTahminGetir } from '../api/openMeteo';
-import { havaEmojisi } from '../yardimcilar/havaKodu';
+import { havaEmojisi, havaDurumu } from '../yardimcilar/havaKodu';
 import { gunAdi, kisaTarih } from '../yardimcilar/tarih';
 
 export default function SaatlikEkrani({ route }) {
@@ -65,14 +65,21 @@ export default function SaatlikEkrani({ route }) {
           <View style={stiller.satir}>
             <Text style={stiller.saat}>{item.saat}</Text>
             <Text style={stiller.emoji}>{havaEmojisi(item.havaKodu)}</Text>
-            <Text style={stiller.mm}>{item.yagisMm.toFixed(1).replace('.', ',')} mm</Text>
-            {/* Olasılık çubuğu: Detay'daki gün satırıyla aynı fikir (genişlik = olasılık). */}
-            <View style={stiller.cubukDis}>
-              <View style={[stiller.cubukIc, { width: `${item.yagisOlasiligi ?? 0}%` }]} />
+            {/* Sağ blok (gün satırındaki gibi): üstte mm · durum, altta olasılık çubuğu. */}
+            <View style={stiller.sagBlok}>
+              <Text style={stiller.mm}>
+                {item.yagisMm.toFixed(1).replace('.', ',')} mm
+                <Text style={stiller.durum}>  ·  {havaDurumu(item.havaKodu)}</Text>
+              </Text>
+              <View style={stiller.cubukSatiri}>
+                <View style={stiller.cubukDis}>
+                  <View style={[stiller.cubukIc, { width: `${item.yagisOlasiligi ?? 0}%` }]} />
+                </View>
+                <Text style={stiller.yuzde}>
+                  {item.yagisOlasiligi === null ? '–' : `%${item.yagisOlasiligi}`}
+                </Text>
+              </View>
             </View>
-            <Text style={stiller.yuzde}>
-              {item.yagisOlasiligi === null ? '–' : `%${item.yagisOlasiligi}`}
-            </Text>
           </View>
         )}
       />
@@ -110,7 +117,7 @@ const stiller = StyleSheet.create({
     fontWeight: 'bold',
   },
   satir: {
-    flexDirection: 'row', // saat, emoji, mm, çubuk ve yüzde yan yana
+    flexDirection: 'row', // saat, emoji ve sağ blok yan yana
     alignItems: 'center',
     // backgroundColor yok → şeffaf, yalnızca ince kenarlık
     borderRadius: yaricap.m,
@@ -130,10 +137,21 @@ const stiller = StyleSheet.create({
     fontSize: 22,
     marginRight: bosluk.m,
   },
+  sagBlok: {
+    flex: 1, // kalan genişliğin hepsi
+  },
   mm: {
-    width: 64,
     fontSize: yazi.normal,
     color: renkler.metin,
+  },
+  durum: {
+    fontSize: yazi.kucuk,
+    color: renkler.metinIkincil,
+  },
+  cubukSatiri: {
+    flexDirection: 'row', // çubuk ve yüzde yan yana
+    alignItems: 'center',
+    marginTop: bosluk.xs,
   },
   cubukDis: {
     flex: 1,

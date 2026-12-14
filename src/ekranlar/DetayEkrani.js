@@ -9,7 +9,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { renkler, bosluk, yaricap, yazi, gokyuzu } from '../tema';
 import { tahminGetir } from '../api/openMeteo';
 import { kayitliMi, sehirKaydet, sehirCikar } from '../depolama/kaydedilenler';
-import { havaEmojisi } from '../yardimcilar/havaKodu';
+import { havaEmojisi, havaDurumu } from '../yardimcilar/havaKodu';
 import GunSatiri from '../bilesenler/GunSatiri';
 
 // { route }: React Navigation'ın verdiği nesne; route.params, navigate('Detay', { sehir })
@@ -106,6 +106,7 @@ export default function DetayEkrani({ route, navigation }) {
                     {bugun.yagisMm.toFixed(1).replace('.', ',')}
                     <Text style={stiller.birim}> mm</Text>
                   </Text>
+                  <Text style={stiller.durum}>{havaDurumu(bugun.havaKodu)}</Text>
                   <Text style={stiller.ozet}>
                     Bugün · olasılık {bugun.yagisOlasiligi === null ? '–' : `%${bugun.yagisOlasiligi}`}
                   </Text>
@@ -174,6 +175,11 @@ const stiller = StyleSheet.create({
   },
   birim: {
     fontSize: yazi.buyuk,
+  },
+  durum: {
+    fontSize: yazi.orta,
+    color: renkler.metinIkincil,
+    marginBottom: bosluk.xs,
   },
   ozet: {
     fontSize: yazi.normal,

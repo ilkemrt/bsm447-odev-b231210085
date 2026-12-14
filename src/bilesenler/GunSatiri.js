@@ -6,7 +6,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { renkler, bosluk, yaricap, yazi } from '../tema';
-import { havaEmojisi } from '../yardimcilar/havaKodu';
+import { havaEmojisi, havaDurumu } from '../yardimcilar/havaKodu';
 import { gunAdi, kisaTarih } from '../yardimcilar/tarih';
 
 // gun: { tarih, yagisMm, yagisOlasiligi, havaKodu } (openMeteo.js'teki gunleriBirlestir'den)
@@ -26,7 +26,10 @@ export default function GunSatiri({ gun, onPress }) {
       <Text style={stiller.emoji}>{havaEmojisi(gun.havaKodu)}</Text>
 
       <View style={stiller.sagBlok}>
-        <Text style={stiller.mm}>{mm} mm</Text>
+        {/* İç içe Text: aynı satırda kalın mm ve yanında soluk renkli hava durumu yazısı. */}
+        <Text style={stiller.mm}>
+          {mm} mm<Text style={stiller.durum}>  ·  {havaDurumu(gun.havaKodu)}</Text>
+        </Text>
 
         <View style={stiller.cubukSatiri}>
           {/* Çubuk: dıştaki açık renkli kutunun içinde, genişliği olasılık kadar olan koyu kutu. */}
@@ -80,6 +83,11 @@ const stiller = StyleSheet.create({
     fontSize: yazi.orta,
     fontWeight: 'bold',
     color: renkler.metin,
+  },
+  durum: {
+    fontSize: yazi.kucuk,
+    fontWeight: 'normal',
+    color: renkler.metinIkincil,
   },
   cubukSatiri: {
     flexDirection: 'row',

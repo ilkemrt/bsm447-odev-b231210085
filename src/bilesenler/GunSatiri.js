@@ -1,4 +1,4 @@
-// Detay ekranındaki bir günün satırı: solda gün adı ve tarih, ortada hava emojisi,
+// Detay ekranındaki bir günün satırı: solda gün adı ve tarih, ortada hava emojisi ve günün en yüksek/en düşük sıcaklığı,
 // sağda yağış miktarı (mm) ve şemsiyeli yağış olasılığı (yüzde + yatay çubuk).
 // Satıra dokununca onPress çalışır (Detay, o günün saatlik ekranını açar).
 // Satırın zemini yarı saydam koyu lacivert, çizgi yok (SehirKarti gibi).
@@ -10,7 +10,8 @@ import { havaEmojisi, havaDurumu } from '../yardimcilar/havaKodu';
 import { gunAdi, kisaTarih } from '../yardimcilar/tarih';
 
 // gun: { tarih, yagisMm, yagisOlasiligi, havaKodu } (openMeteo.js'teki gunleriBirlestir'den)
-export default function GunSatiri({ gun, onPress }) {
+// enYuksek / enDusuk: o günün sıcaklıkları (°C); sıcaklık isteği gelmediyse null.
+export default function GunSatiri({ gun, enYuksek, enDusuk, onPress }) {
   // toFixed(1): virgülden sonra 1 basamak ("2.40" → "2.4"); replace: Türkçe yazım için nokta → virgül.
   const mm = gun.yagisMm.toFixed(1).replace('.', ',');
   const olasilik = gun.yagisOlasiligi; // bazı günlerde null gelebilir
@@ -25,11 +26,27 @@ export default function GunSatiri({ gun, onPress }) {
 
       <Text style={stiller.emoji}>{havaEmojisi(gun.havaKodu)}</Text>
 
+      {/* Sıcaklık emojinin yanında, alt alta: yukarı ok en yüksek, aşağı ok en düşük. */}
+      <View style={stiller.sicaklikSutunu}>
+        {enYuksek !== null && (
+          <>
+            {/* <>…</>: "Fragment" — fazladan kutu oluşturmadan iki satırı birlikte döndürmek için. */}
+            <View style={stiller.sicaklikSatiri}>
+              <Ionicons name="arrow-up" size={11} color={renkler.metin} />
+              <Text style={stiller.enYuksek}>{Math.round(enYuksek)}°</Text>
+            </View>
+            <View style={stiller.sicaklikSatiri}>
+              <Ionicons name="arrow-down" size={11} color={renkler.metinIkincil} />
+              <Text style={stiller.enDusuk}>{Math.round(enDusuk)}°</Text>
+            </View>
+          </>
+        )}
+      </View>
+
       <View style={stiller.sagBlok}>
-        {/* İç içe Text: aynı satırda kalın mm ve yanında soluk renkli hava durumu yazısı. */}
-        <Text style={stiller.mm}>
-          {mm} mm<Text style={stiller.durum}>  ·  {havaDurumu(gun.havaKodu)}</Text>
-        </Text>
+        {/* Üstte kalın mm, altında kendi satırında hava durumu yazısı (uzun yazılar mm'yi bölmesin). */}
+        <Text style={stiller.mm}>{mm} mm</Text>
+        <Text style={stiller.durum}>{havaDurumu(gun.havaKodu)}</Text>
 
         <View style={stiller.cubukSatiri}>
           {/* Şemsiye: yüzdenin "yağış olasılığı" olduğunu anlatır. */}
@@ -56,7 +73,7 @@ const stiller = StyleSheet.create({
     marginBottom: bosluk.s, // satırlar arası boşluk
     borderRadius: yaricap.l, // köşeli ama hafif yuvarlak
     backgroundColor: renkler.gomulu, // yarı saydam koyu zemin: çizgi yok, kart içe gömülü durur
-    paddingVertical: bosluk.xl, // üst-alt boşluk: satır biraz daha uzun
+    paddingVertical: bosluk.l, // üst-alt boşluk (sağ blok üç satır olduğu için xl yerine l)
     paddingHorizontal: bosluk.l,
   },
   solSutun: {
@@ -74,7 +91,26 @@ const stiller = StyleSheet.create({
   },
   emoji: {
     fontSize: 28,
-    marginHorizontal: bosluk.m,
+    marginLeft: bosluk.m,
+  },
+  sicaklikSutunu: {
+    width: 48, // sabit genişlik: sağ bloklar alt alta aynı hizada başlasın
+    marginLeft: bosluk.s,
+  },
+  sicaklikSatiri: {
+    flexDirection: 'row', // ok ve derece yan yana
+    alignItems: 'center',
+  },
+  enYuksek: {
+    fontSize: yazi.normal,
+    fontWeight: '600',
+    color: renkler.metin,
+    marginLeft: 2,
+  },
+  enDusuk: {
+    fontSize: yazi.kucuk,
+    color: renkler.metinIkincil,
+    marginLeft: 2,
   },
   sagBlok: {
     flex: 1, // kalan genişliğin hepsi
@@ -86,8 +122,8 @@ const stiller = StyleSheet.create({
   },
   durum: {
     fontSize: yazi.kucuk,
-    fontWeight: 'normal',
     color: renkler.metinIkincil,
+    marginTop: 2,
   },
   cubukSatiri: {
     flexDirection: 'row',

@@ -18,9 +18,9 @@ const SAATLIK_URL =
   'https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&hourly=precipitation,precipitation_probability,weather_code,temperature_2m';
 
 // Sıcaklık (kullanıcı isteğiyle eklendi, belgede yok). Varyant adresine (FORECAST_URL) dokunmamak için ayrı istek.
-// current → şu anki sıcaklık; daily → bugünün en yüksek/en düşük sıcaklığı; forecast_days=1 → yalnızca bugün.
+// current → şu anki sıcaklık; daily → her günün en yüksek/en düşük sıcaklığı (varsayılan 7 gün, yağış tablosuyla aynı günler).
 const SICAKLIK_URL =
-  'https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min&forecast_days=1';
+  'https://api.open-meteo.com/v1/forecast?timezone=Europe%2FIstanbul&current=temperature_2m&daily=temperature_2m_max,temperature_2m_min';
 
 // Yazılan metinle şehir arar ve bulunan şehirlerin dizisini döndürür.
 // async: fonksiyon içinde "await" ile cevabı bekleyebiliriz; geriye bir Promise döner
@@ -88,8 +88,8 @@ export function saatleriBirlestir(veri) {
   return saatler;
 }
 
-// Bugünün sıcaklığını çeker: { simdi, enYuksek, enDusuk } (°C).
-// Cevapta current tek değer, daily ise tek elemanlı diziler (yalnızca bugün istendiği için [0]).
+// Sıcaklıkları çeker: { simdi, enYuksekler, enDusukler } (°C).
+// current tek değer; daily dizileri 7 elemanlı: [0] bugün, [1] yarın… (yağış günleriyle aynı sıra).
 export async function sicaklikGetir(enlem, boylam) {
   const adres = `${SICAKLIK_URL}&latitude=${enlem}&longitude=${boylam}`;
 
@@ -98,7 +98,7 @@ export async function sicaklikGetir(enlem, boylam) {
 
   return {
     simdi: veri.current.temperature_2m,
-    enYuksek: veri.daily.temperature_2m_max[0],
-    enDusuk: veri.daily.temperature_2m_min[0],
+    enYuksekler: veri.daily.temperature_2m_max,
+    enDusukler: veri.daily.temperature_2m_min,
   };
 }

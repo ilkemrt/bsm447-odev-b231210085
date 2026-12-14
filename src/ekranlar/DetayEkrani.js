@@ -18,7 +18,7 @@ import GunSatiri from '../bilesenler/GunSatiri';
 export default function DetayEkrani({ route, navigation }) {
   const { sehir } = route.params; // route.params.sehir'i "sehir" adlı değişkene al
   const [gunler, setGunler] = useState([]); // { tarih, yagisMm, yagisOlasiligi, havaKodu } dizisi
-  const [sicaklik, setSicaklik] = useState(null); // { simdi, enYuksek, enDusuk }; gelene kadar null
+  const [sicaklik, setSicaklik] = useState(null); // { simdi, enYuksekler, enDusukler }; gelene kadar null
   const [kayitli, setKayitli] = useState(false); // bu şehir Kaydedilenler'de mi?
 
   // Ekran açılınca bu şehrin daha önce kaydedilip kaydedilmediğini depodan sor.
@@ -130,8 +130,8 @@ export default function DetayEkrani({ route, navigation }) {
                 <View style={stiller.hap}>
                   <Ionicons name="thermometer-outline" size={16} color={renkler.vurgu} />
                   <Text style={stiller.hapYazi}>
-                    Şu an {Math.round(sicaklik.simdi)}°  ·  En yüksek {Math.round(sicaklik.enYuksek)}°  ·  En düşük{' '}
-                    {Math.round(sicaklik.enDusuk)}°
+                    Şu an {Math.round(sicaklik.simdi)}°  ·  En yüksek {Math.round(sicaklik.enYuksekler[0])}°  ·  En düşük{' '}
+                    {Math.round(sicaklik.enDusukler[0])}°
                   </Text>
                 </View>
               )}
@@ -171,8 +171,15 @@ export default function DetayEkrani({ route, navigation }) {
           </View>
         }
         // Güne dokununca o günün saatlik yağışı açılır; şehir ve tarih route.params ile gider.
-        renderItem={({ item }) => (
-          <GunSatiri gun={item} onPress={() => navigation.navigate('Saatlik', { sehir, tarih: item.tarih })} />
+        // index: satırın sırası (0 = bugün). Sıcaklık dizileri de aynı sırada olduğu için o günün
+        // en yüksek/en düşüğünü index ile alıyoruz; sıcaklık henüz gelmediyse null gider (satırda görünmez).
+        renderItem={({ item, index }) => (
+          <GunSatiri
+            gun={item}
+            enYuksek={sicaklik === null ? null : sicaklik.enYuksekler[index]}
+            enDusuk={sicaklik === null ? null : sicaklik.enDusukler[index]}
+            onPress={() => navigation.navigate('Saatlik', { sehir, tarih: item.tarih })}
+          />
         )}
       />
     </LinearGradient>
